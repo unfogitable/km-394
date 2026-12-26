@@ -1125,15 +1125,22 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 }
 @media(max-width:370px){.kCap:has(#status254){font-size:.64rem}.kQuick button{padding-inline:7px}}
 .kPaper.kFocused{justify-content:center;align-items:center}
-.kPaper.kFocused>svg{width:auto;height:auto;max-width:100%;max-height:100%;overflow:hidden;aspect-ratio:317/383}
-.kPaper.kFocused.pilot>svg{aspect-ratio:289/514}
-.kPaper.kFocused.handle>svg{aspect-ratio:340/510}
+.kPaper.kFocused>svg{width:100%;height:100%;overflow:hidden}
 #kArmView.movable{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #kArmView.movable:active{cursor:grabbing}
 #kArmView.kCall:focus-visible>circle{stroke:#2454d0;stroke-width:4}
 #kArmView.kCall>text:first-child{pointer-events:none}
 @media(max-width:425px){.kQuick button{padding-inline:7px}.kQuick{gap:3px}.kUnder:has(.kQuick)>button:first-child{padding-inline:6px}}
 @media(max-width:365px){.kUnder:has(.kQuick)>button:first-child svg{display:none}.kQuick button{padding-inline:5px}.kUnder:has(.kQuick){gap:2px}.kUnder:has(.kQuick) button{font-size:.71rem}}
+#kJets .kjet>path:first-child{stroke-width:5.4px;stroke-linecap:butt;stroke-linejoin:round}
+#kJets .kjet path:not(:first-child){stroke-width:1.35px}
+#kGripEnd{pointer-events:none}
+#kGrip254:focus-visible{outline:2px solid #2966b0}
+#kNotes .kCall.chosen>rect{fill:#fff0d3;stroke:#e38a2c;stroke-width:2.5}
+@media (max-width:820px) {
+  body.kview:has(#kvDiagram):not(.kDetail) #stage{height:min(58dvh,calc(88vw + 118px))}
+  body.kview.kDetail:has(.kFocused.handle) #stage{height:min(55dvh,calc(80vw + 116px))}
+}
 </style></head>
 <body>
 <header>
@@ -4569,8 +4576,9 @@ function kMechanism(l){
  // Нижний торец № 13 доходит до № 15. При повороте рукоятки стакан
  // проходит чуть больше поршней, сжимая пружину даже при начальном впуске.
  const drop=hand?(touching?0:15+move):0;
+ const fromVR=!l.isolated&&l.h!==0&&(l.source>0||l.rising);
  return {hand,move,drop,exhaust,seat:r>0?14:0,cup:[-35,-32,2,8,14,20][l.h],
-  feed:r===1,vent:r===-1&&l.tc>0,fromVR:!l.isolated&&l.h!==0&&(l.source>0||l.rising),
+  feed:r===1,vent:r===-1&&l.tc>0,fromVR,bypass:fromVR&&l.prime>=.03,
   port:l.h===0&&l.pilot>0,through:l.source>0,draining:l.source<0,
   toVR:l.h!==0&&!l.isolated&&l.source<0,local:l.h===0&&(l.source<0||l.pilot>0)}
 }
@@ -4660,9 +4668,10 @@ const kvLessons=[
 [0.09,1.85,'Сначала закрывается выпуск','№ 13 давит на № 15. Хвостовик нижнего поршня садится на верхний конус клапана № 18. Выход из ТЦ в атмосферу закрыт.',13],
 [1.05,1.85,'Затем открывается впуск','Поршень № 15 продолжает ход вниз. Открывается нижнее седло. Воздух из ПМ идёт к ТЦ и под нижний диск поршня.',18],
 [3.5,1.85,'Давление остановило впуск','Давление снизу уравновесило пружину. № 15 чуть поднялся, пружина № 19 закрыла впуск. Выпуск остаётся закрытым.',15]],
-[[.04,0,'Откуда приходит команда','ВР подаёт воздух под поршенёк № 38 и по обходному каналу над ним. Пружина № 40 держит поршенёк внизу.',38],
-[.15,0,'Заполняется управляющая полость','Через калиброванное отверстие Ø0,8 мм воздух поступает между поршнями и в КДО объёмом 0,3 л. Верхний поршень прижат к упору.',13],
-[2,0,'Нижний поршень идёт вниз','Давление сверху на № 15 растёт. Сначала закрывается выпуск, затем клапан № 18 пропускает воздух из ПМ к ТЦ.',15],
+[[.02,0,'От ВР под поршенёк','Следи за зелёными стрелками от штуцера ВР № 35 вверх. В месте пересечения канал ВР проходит за каналом КДО. Здесь воздух идёт дальше под поршенёк № 38.',35],
+[.05,0,'По обходному каналу наверх','Пружина № 40 удерживает поршенёк № 38 внизу. Слева от него открыт обходной канал. По нему воздух поднимается в полость с пружиной. Отпускной клапан № 30 закрыт.',38],
+[.15,0,'Через ниппель к КДО','За ниппелем Ø0,8 мм фиолетовые стрелки расходятся. Вниз и влево воздух идёт в КДО объёмом 0,3 л, вправо — в полость между монодисковым и двухдисковым поршнями. Эти полости наполняются одновременно.',0],
+[2,0,'Двухдисковый поршень идёт вниз','Давление между поршнями прижимает № 13 к верхнему упору и перемещает № 15 вниз. Хвостовик закрывает выпуск, затем отжимает клапан № 18. В цилиндры поступает воздух из ПМ.',15],
 [5.5,0,'Повторитель в перекрыше','Давление ТЦ достигло давления между поршнями. Нижний диск поднимается до перекрыши. Оба пути закрыты.',18]],
 [[0,0,'Сравни две команды','ВР уже затормозил локомотив. Ручка КВТ перешла в V. У этой ступени усилие пружины выше действия воздуха между поршнями.',9],
 [.48,0,'Впуск снова открыт','Поршни соприкасаются. № 15 отжимает клапан № 18, ПМ добавляет воздух в ТЦ. Давления от двух кранов не складываются.',18],
@@ -4670,7 +4679,7 @@ const kvLessons=[
 [[0,0,'Ручка нажимает упор','В I положении упор № 28 открывает отпускной клапан № 30. Полость над переключательным поршеньком сообщается с атмосферой.',30],
 [.5,0,'ВР остаётся под давлением','Давление снизу поднимает № 38 и отсекает ВР. Воздух из КДО и из полости между поршнями выходит через Ø0,8 мм и клапан № 30.',38],
 [1.3,0,'ТЦ разряжаются отдельно','Давление снизу поднимает № 15. Воздух из ТЦ выходит через хвостовик и боковое окно Ат. Если команда ВР сохраняется, тормоза вагонов остаются заторможенными.',15],
-[5.4,0,'Ручка вернулась во II','После полного отпуска поршенёк остаётся вверху, пока сохраняется команда ВР. Если отпустить ручку раньше, отпуск будет частичным.',38]],
+[5.4,0,'Ручка вернулась во II','Отпускной клапан № 30 снова на седле. Поршенёк № 38 остаётся вверху, пока сохраняется команда ВР. Если отпустить ручку раньше, отпуск будет частичным.',30]],
 [[.35,0,'ВР снимает команду','Давление на штуцере ВР снижается. Из КДО и полости между поршнями воздух идёт обратно через Ø0,8 мм к ВР.',35],
 [1.4,0,'Открыт выпуск','В ТЦ давление выше, чем между поршнями. № 15 поднимается, его хвостовик отходит от клапана № 18. Впуск из ПМ закрыт.',15],
 [5,0,'Тормоз отпущен','ТЦ разряжены. Переключательный поршенёк внизу. Кран готов повторить следующую команду.',38]],
@@ -4681,10 +4690,10 @@ const kvLessons=[
 
 // Единая геометрия ходов. ВР, КДО и силовой тракт разведены в плоскости разреза.
 const kBlue='#2164ce',kAmber='#d96806',kGreen='#06836e',kPink='#b52d50',kViolet='#7044be';
-function kFlow(id,d,c,count=3){
+function kFlow(id,d,c,count=3,wide=false){
  // У раздельных отрезков свои стрелки. Стрелка не перескакивает между штуцерами.
  const paths=d.split(/(?=M)/),num=Math.ceil(count/paths.length);
- return `<g id="kf${id}" class="kjet" fill="${c}" stroke="white" stroke-width="1" stroke-linejoin="round">${paths.map((path,j)=>`<path d="${path}" fill="none" stroke="${c}" stroke-width="3.5"/>${Array.from({length:num},(_,n)=>`<path d="M6 0L-5.8 -4.7L-3.1 0L-5.8 4.7Z"><animateMotion path="${path}" dur="${num*.72}s" begin="-${(n+.34+j*.19)*.72}s" rotate="auto" repeatCount="indefinite"/></path>`).join('')}`).join('')}</g>`
+ return `<g id="kf${id}" class="kjet" fill="${c}" stroke="white" stroke-width="1" stroke-linejoin="round">${paths.map((path,j)=>`<path d="${path}" fill="none" stroke="${c}" stroke-width="3.5"/>${Array.from({length:num},(_,n)=>`<path d="${wide?'M10 0L-9 -7.5L-5 0L-9 7.5Z':'M6 0L-5.8 -4.7L-3.1 0L-5.8 4.7Z'}"><animateMotion path="${path}" dur="${num*.72}s" begin="-${(n+.34+j*.19)*.72}s" rotate="auto" repeatCount="indefinite"/></path>`).join('')}`).join('')}</g>`
 }
 const kCoil=(x,y,w,h,n,t)=>`<path d="M${x-w} ${y}h${w*2}${Array.from({length:n},(_,i)=>' L'+(x-w)+' '+(y+(i+.66)*h/n)+' H'+(x+w)).join('')}L${x-w} ${y+h}H${x+w}" fill="none" stroke="#283847" stroke-linejoin="round" stroke-linecap="round" stroke-width="${t}"/>`;
 function kCall(i,name,x,y,px,py,right=true,w=166){
@@ -4701,208 +4710,396 @@ function kArmView(){
  <g id="kTurn"><path fill="url(#kbrass)" stroke="#654016" stroke-width="2" d="M-18 -9H-70A9 9 0 0 0 -70 9H-18A21 21 0 1 0 -18 -9Z"/><path stroke="#fff1ab" stroke-width="3" stroke-linecap="round" d="M-70 -5H-24"/><circle r="12" fill="#a33a20" stroke="#713523" stroke-width="2"/><path d="M-7 -4L0 -8L7 -4V4L0 8L-7 4Z" fill="url(#kSteel)"/></g>
  ${labAngles.map((ang,n)=>{let a=ang*D,d=n===0?108:101;return `<g id="kPos${n}" transform="translate(${-Math.cos(a)*d} ${Math.sin(a)*d})"><circle r="11.5" fill="#eef4fa"/><text y="5.2">${labels[n]}</text></g>`}).join('')}</g>`
 }
+// Геометрия развёртки взята с учебного разреза 254. Верхний поршень
+// опирается на центр второго. Две поверхности №18 работают с разными седлами.
 const kTrails={
- pilot:'M210 569V322Q210 315 217 315H228V286',
- bypass:'M228 286H200V214H229V192H279',
- nipple:'M279 192H313V232', gap:'M313 232H375', chamber:'M313 232V389C313 401 303 399 303 412V454',
- backGap:'M375 232H313',backChamber:'M303 454V412C303 399 313 401 313 389V232',outNipple:'M313 232V192H279',
- backVR:'M279 192H229V214H200V286H228V315H217Q210 315 210 322V569',
- bleed:'M279 192H235Q229 192 229 186V168Q229 163 224 163H115',
- power:'M405 569V491Q405 482 414 482H431Q437 482 437 476V438Q437 433 432 433H418Q415 433 415 430V418Q415 413 421 412L428 408Q432 406 432 400V348',
- cylinders:'M432 348H508Q520 348 520 360V569',
- below:'M432 348H459',backTC:'M520 569V360Q520 348 508 348H432',
- vent:'M432 348V373Q432 379 426 379H411Q405 379 405 373V281Q405 272 414 272H434C449 272 446 286 460 286H527Q535 286 535 294V310',
- leak:'M520 541H562V568'
+ pilot:'M353 919V741Q353 733 345 733H325Q316 733 316 725V647Q316 637 306 637H280',
+ bypass:'M280 637H264Q254 637 251 627L213 501Q210 490 221 490H246Q254 490 254 482V467Q254 458 264 458H308L321 455',
+ nipple:'M321 455L354 475', gap:'M354 475H409', chamber:'M354 475V700Q354 710 344 710H236Q219 710 219 729V787',
+ backGap:'M409 475H354',backChamber:'M219 787V729Q219 710 236 710H344Q354 710 354 700V475',outNipple:'M354 475L321 455',
+ gapHigh:'M354 475H360L364 466Q366 459 375 459H413',backGapHigh:'M413 459H375Q366 459 364 466L360 475H354',
+ backVR:'M321 455L308 458H264Q254 458 254 467V482Q254 490 246 490H221Q210 490 213 501L251 627Q254 637 264 637H306Q316 637 316 647V725Q316 733 325 733H345Q353 733 353 741V919',
+ bleed:'M321 455H257Q247 455 247 445V398Q247 389 238 389H188Q181 389 181 396V438',
+ power:'M458 981V777Q458 760 470 760H486Q493 760 493 753V714Q493 707 486 707H480Q475 707 475 702V697Q475 692 482 691Q494 690 494 682V635',
+ cylinders:'M494 635H552Q577 635 577 660V702Q577 711 591 711H609V922',
+ below:'M494 635V621H533',backTC:'M609 922V711H591Q577 711 577 702V660Q577 635 552 635H494',
+ vent:'M494 635Q488 638 482 638H465Q458 638 458 631V546Q458 534 470 534H590Q599 534 599 543V563',
+ leak:'M609 889H689V927'
 };
-function kSection(){
- const q=kTrails;
- return `<svg id="kvDiagram" class="kdiagram" viewBox="0 -36 794 650" role="group" aria-label="Разрез КВТ № 254. Давление и направление движения воздуха">
- <defs>
- <clipPath id="kCupWindow"><rect x="322" y="-35" width="166" height="202"/></clipPath>
- <clipPath id="kHandleWindow"><rect x="326" y="-35" width="157" height="309"/></clipPath>
- <linearGradient id="kbrass" x2="0" y2="1"><stop stop-color="#ffe999"/><stop offset=".45" stop-color="#f8ce59"/><stop offset="1" stop-color="#e1a225"/></linearGradient>
- <linearGradient id="kSteel"><stop stop-color="#a1b3c2"/><stop offset=".5" stop-color="#e5edf1"/><stop offset="1" stop-color="#a1b3c2"/></linearGradient>
- <linearGradient id="kBody" x2="1" y2=".6"><stop stop-color="#4f8774"/><stop offset="1" stop-color="#295955"/></linearGradient>
- <linearGradient id="kBase" x2="0" y2="1"><stop stop-color="#abc9ba"/><stop offset="1" stop-color="#749d8e"/></linearGradient>
- <linearGradient id="kBronze" x2="0" y2="1"><stop stop-color="#ec9065"/><stop offset="1" stop-color="#b25332"/></linearGradient>
- <pattern id="kScreen" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#865330" stroke-width=".8"/></pattern>
- <marker id="khead" orient="auto" markerWidth="3.5" markerHeight="3.5" refX="3.1" refY="1.75"><path d="M0 0L3.5 1.75L0 3.5Z" fill="#bb3924"/></marker></defs>
- ${kArmView()}
- <g id="kValveBody">
- <g stroke="#203845" stroke-width="2.1" stroke-linejoin="round">
- <!-- Непрерывная отливка и вырезанные в ней полости -->
- <path d="M175 409H337L354 396H464V416H547Q561 416 561 430V526H544V551H174Q165 551 165 541V420Q165 409 175 409Z" fill="url(#kBase)"/>
- <path d="M185 410V203L202 178H333V150H481V250H495V309H485V324H520Q541 324 541 345V413H458V465H458V494H353V415H335V410Z" fill="url(#kBody)"/>
- <path d="M197 177V128H269L289 147H327V61H348V147H463V61H482V169Q482 177 474 177Z" fill="#30597a"/>
- <path d="M305 177H481M186 410H340M458 414H545" stroke="#232c39" stroke-width="6"/>
- <path d="M348 57H462V167H348Z" fill="#edf1f3"/>
- <g clip-path="url(#kCupWindow)"><g id="kCup">
-  <path d="M396 8H414V53H396Z" fill="url(#kSteel)"/>
-  <path d="M388 6H422V16H388ZM387 26H423V36H387Z" fill="#9c4937"/>
-  <path d="M348 179V36H462V179H446V54H364V179Z" fill="url(#kBronze)"/>
-  ${Array.from({length:10},(_,i)=>`<path stroke="#75402d" stroke-width="3.8" d="M345 ${65+i*12}h8M457 ${65+i*12}h8"/>`).join('')}
-  <path d="M370 54H440V61H422V68H388V61H370Z" fill="url(#kSteel)"/>
- </g></g>
- <g id="kAdjust">${kCoil(405,69,29,60,7,5.6)}</g>
- <path d="M335 167H475V193H335Z" fill="url(#kSteel)"/>
- <!-- Одна управляющая полость над поршеньком, обходной ход слева, канал ВР снизу -->
- <path d="M220 181H279V305H237V324H225Q219 324 219 330V570H201V324Q201 306 218 306H220V295H191V211Q191 205 197 205H220Z M220 223H209V277H220Z" fill="#f3fbfa" fill-rule="evenodd"/>
- <path d="M202 572H218V554H202Z" stroke="none" fill="#f3fbfa"/>
- <path d="M209 222V277H220V222Z" fill="#386e62" stroke-width="1.7"/>
- <path d="M221 265H278V304H236V323H225Q218 323 218 330V568H202V324Q202 307 218 307H221V294H192V278H221Z" fill="#55cbb2" stroke="none" id="kVFill"/>
- <rect id="kUnderSw" x="221" y="265" width="57" height="1" fill="#55cbb2" stroke="none"/>
- <path id="kBypassFill" d="M192 278V212Q192 206 198 206H222V222H208V278Z" fill="#55cbb2" stroke="none"/>
- <rect id="kPilotFill" x="221" y="182" width="57" height="63" fill="#77d7c6" stroke="none"/>
- <path fill="url(#kSteel)" d="M240 290H247V334H240ZM256 290H264V334H256Z"/>
- <path d="M247 324V334H256V324" fill="#d2e0e1"/>
- <path d="M240 198H264V202H240Z" fill="#9fadb9"/>
- <g id="kSwSpring">${kCoil(252,202,9,43,4,3.3)}</g>
- <g id="kSw">
-  <path d="M221 240H232V245H278V266H257V326H247V266H221Z" fill="url(#kSteel)"/>
-  <path fill="#9b4533" d="M220 248H279V258H220Z"/>
+function k254Defs(){
+ return `<defs>
+ <clipPath id="kCupWindow"><rect x="371" y="106" width="174" height="303"/></clipPath>
+ <clipPath id="kHandleWindow"><rect x="21" y="104" width="875" height="393"/></clipPath>
+ <clipPath id="kLeftWindow"><path d="M75 341H367V680H403V1043H75Z"/></clipPath>
+ <clipPath id="kRightWindow"><path d="M366 395H596V512H699V1051H390V671H366Z"/></clipPath>
+ <clipPath id="kVRDepth"><path d="M110 358H416V699H110ZM110 721H416V966H110Z"/></clipPath>
+ <linearGradient id="kbrass" x2="0" y2="1"><stop stop-color="#ffe477"/><stop offset="1" stop-color="#e9b72f"/></linearGradient>
+ <linearGradient id="kSteel"><stop stop-color="#a1b3c2"/><stop offset=".5" stop-color="#ebf0f3"/><stop offset="1" stop-color="#a1b3c2"/></linearGradient>
+ <linearGradient id="kBody" x2=".95" y2=".24"><stop stop-color="#29594d"/><stop offset="1" stop-color="#1b443d"/></linearGradient>
+ <linearGradient id="kBase" x2=".4" y2="1"><stop stop-color="#91b9a2"/><stop offset="1" stop-color="#598b70"/></linearGradient>
+ <linearGradient id="kBronze" x2="0" y2="1"><stop stop-color="#e99060"/><stop offset="1" stop-color="#a84e27"/></linearGradient>
+ <linearGradient id="kSeal" x2="0" y2="1"><stop stop-color="#b65440"/><stop offset="1" stop-color="#88352c"/></linearGradient>
+ <pattern id="kScreen" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0L7 7M7 0L0 7" stroke="#743e21" stroke-width="1.5"/></pattern>
+ <marker id="khead" orient="auto" markerWidth="3" markerHeight="3" refX="2.9" refY="1.5"><path d="M0 0L3 1.5L0 3Z" fill="#b13a20"/></marker>
+ </defs>`
+}
+function kCasting(){
+ return `<!-- Плита и корпус реле -->
+ <path d="M137 714Q137 678 170 678H657Q688 678 688 708V826H654V884H555V817H512V945H407V855H395V953Q395 988 351 988H172Q137 988 137 952Z" fill="url(#kBase)"/>
+ <path d="M263 981Q314 973 314 912V794H402V954Q402 988 357 988H263Z" fill="#22503c"/>
+ <path d="M222 672V601L185 501V482Q185 468 205 468H220V422H582V511H604V586H583L606 611H625V678H528V756H397V676Z" fill="url(#kBody)"/>
+ <path d="M219 669H397V677H219ZM528 669H628V677H528Z" fill="#172333"/>
+ <path d="M217 987H345V998H337V1008H304V1036H240V1008H225V998H217Z" fill="#5a656d"/>
+ <path stroke-width="2" d="M226 998H337M240 1008H304M251 1016H292"/>
+ <!-- Открытые штуцеры ВР, ПМ, ТЦ. -->
+ <path d="M328 768H379V838H391V898H317V838H328Z" fill="#517558"/>
+ <path d="M406 773H510V858H526V955H390V858H406Z" fill="#30456e"/>
+ <path d="M551 710H668V838H681V900H542V831H551Z" fill="#f3d540"/>
+ <path d="M549 772H544M549 780H544M549 788H544M670 771H675M670 779H675M670 787H675" stroke-width="4"/>
+ <path d="M421 671H495V766H478V970H438V766H421Z" fill="#fff1d7"/>
+ <path d="M402 726H414V762H429V782H487V762H501V726H514V773H404Z" fill="#bd666e"/>
+ <path d="M413 672H503V761H478V978H438V761H413Z" fill="#ffe5b6"/>
+ <path d="M421 755H494V775H421Z" fill="#ffe7c0"/>
+ <path d="M421 755H494V775H421Z" fill="url(#kScreen)"/>
+ <path d="M441 767H475V783H441Z" fill="url(#kScreen)" stroke="none"/>
+ <path d="M439 778H477V980H439Z" fill="#ffeaca" stroke="none"/>
+ <path d="M478 813V937M438 813V937" fill="none"/>
+ <!-- Боковой проход к цилиндрам, под нижним диском и к верхнему седлу. -->
+ <path d="M347 430H552V526H589Q608 526 608 545V561H591V545H565V577H552V604Q559 610 569 615Q594 627 594 657V691H650Q671 691 671 710Q671 731 650 731H629V911H589V731H570Q548 731 548 710Q548 691 563 691V661Q563 649 550 649H510V687H506V759H410V676H407V618H366V479H347Z" fill="#fcfcfa"/>
+ <path d="M549 518H565V526H589Q608 526 608 545V563H591V545H565V577H549Z" fill="#fffefa" stroke="none"/>
+ <path d="M548 518H565V526H589Q608 526 608 545V563M591 563V545H565V577H549" fill="none"/>
+ <path id="kBelow" d="" fill="#f191b0" stroke="none"/>
+ <path d="M411 695H505V754H411Z" fill="#ffe7bf" stroke="none"/>
+ <path d="M414 615H435V634H427V684L435 692V700H412V622ZM509 651H517V700H481V695H495L509 685Z" fill="#d5aa70"/>
+ <path d="M439 608H477V632H439Z" fill="#fdfcfb" stroke="none"/>
+ <path d="M443 612H473V633H443Z" fill="#fff" stroke="none"/>
+ <path d="M412 749H429V730H422V723H414ZM482 749H476V730H481V723H482Z" fill="url(#kSteel)"/>
+ <path d="M426 748H483V754H426Z" fill="url(#kSteel)"/>
+ <path d="M439 754V739H477V754" stroke="none" fill="#ffe7bf"/>
+ <g id="kValveSpring">${kCoil(458,711,13,35,5,4)}</g>
+ <!-- №18. Широкая верхняя головка, тонкая шейка, нижний конический поясок. -->
+ <g id="kValve">
+  <path d="M436 645H480V663Q480 668 474 670L464 675V685L483 700V704H464V710H452V704H433V700L452 685V675L442 670Q436 668 436 663Z" fill="#95292c"/>
+  <path d="M437 647H479M434 701H482" stroke="#601e26" stroke-width="4"/>
+  <path d="M439 650H477V661H439Z" fill="#b7403b" stroke="none"/>
+  <path d="M438 664H478" stroke="#721a20"/>
  </g>
- <!-- В I открыт собственный выпуск из малой полости через № 30 -->
- <path d="M220 183V172H112V154H178V144H232Q238 144 238 150V183" fill="#f4fbfc" stroke="none"/>
- <path d="M113 154H178V144H232Q238 144 238 150V182M220 182V172H113" fill="none"/>
- <path d="M179 145V131H199V145M178 174H199V179H178Z" fill="url(#kSteel)"/>
- <g id="kRelease"><path d="M180 144H198V172H180Z" fill="#a33e26"/><path d="M186 146V119H192V146" fill="url(#kSteel)"/></g>
- <!-- Ниппель. Посередине остаётся сквозной просвет, ниже отдельная ветвь в КДО. -->
- <path d="M279 183H315Q323 183 323 191V222H350V242H323V390Q323 404 313 410V424H339Q348 424 348 435V528Q348 538 338 538H270Q260 538 260 528V434Q260 424 270 424H293V399Q293 393 303 390V201H279" fill="#f9f8ff"/>
- <path d="M304 532H274Q262 532 262 521V435Q262 426 274 426H294V401L305 391V201H281V184H322V223H346V241H322V392Q322 403 312 409V426H335Q346 426 346 437V521Q346 532 335 532Z" fill="#b9a2ff" stroke="none" id="kKdoFill"/>
- <path d="M279 175H304V182H300L295 187H288L283 182H279ZM279 209H304V202H300L295 197H288L283 202H279Z" fill="url(#kbrass)" stroke-width="1.8"/>
- <path d="M281 192H304" fill="none" stroke="#fff" stroke-width="5.5"/>
- <!-- Цилиндр реле, нижнее седло и выпуск. Общие границы в местах соединений отсутствуют. -->
- <path d="M343 222V176H467V277H529Q544 277 544 292V310H526V295H467V338H507Q531 338 531 359V570H509V360H467V365H446V486H416V570H394V486H364V365H343V242" fill="#f8fcff"/>
- <path d="M466 277H529Q544 277 544 292V312H526V295H466Z" fill="#f4fbff" stroke="none"/>
- <path d="M467 277H529Q544 277 544 292V310M526 310V295H467" fill="none"/>
- <path d="M466 339H506Q530 339 530 359V572H510V359H466Z" fill="#fff7f9" stroke="none"/>
- <path d="M395 572V485H365V422H445V485H415V572Z" fill="#ffdfaa" stroke="none"/>
- <path id="kBelow" d="M344 305H466V339H506Q530 339 530 359V568H510V359H466V364H445V420H365V364H344Z" fill="#f3a5bb" stroke="none"/>
- <path id="kBetween" d="M343 188H466V249H343V241H322V223H343Z" fill="#baaaff" stroke="none"/>
- <path d="M343 223V241M467 277V295" stroke="none"/>
- <path d="M365 391H369V417H390V426H364Z M445 391H441V417H420V426H446Z" fill="url(#kbrass)"/>
- <path d="M365 468H375V477H365ZM429 468V477H444V468H442V475H431V468Z" fill="#96a9b5" opacity=".8" stroke="none"/>
- <path d="M380 469H430V478H380Z" fill="url(#kSteel)"/>
- <g id="kValveSpring">${kCoil(405,442,11,26,5,3.2)}</g>
- <g id="kValve"><path d="M389 386H421V394L409 402V418L423 426V440H387V426L401 418V402L389 394Z" fill="url(#kBronze)"/><path d="M389 389H421M387 429H423" stroke="#853120" stroke-width="4"/></g>
- <path d="M380 486H430V496H380Z" fill="url(#kScreen)"/>
- <path d="M380 486V496H394M430 486V496H416" fill="none"/>
- <!-- Поршни. У нижнего хвостовика две стенки, между ними сквозной канал. -->
+ ${[[353,873,13],[458,939,20],[609,876,20]].map(([x,y,a])=>`<g transform="translate(${x} ${y})">
+ <path d="M-${a+21} -35H${-a-6}V47H-${a+15}L-${a+21} 34ZM${a+21} -35H${a+6}V47H${a+15}L${a+21} 34Z" fill="#82523d"/>
+ <path d="M-${a+12} 41V19Q-${a+20} 6 -${a+5} -6V-35H-${a-1}V34L-${a+8} 47ZM${a+12} 41V19Q${a+20} 6 ${a+5} -6V-35H${a-1}V34L${a+8} 47Z" fill="url(#kSteel)"/>
+ <path d="M-${a+9} 47L-${a-2} 32V-37H${a-2}V32L${a+9} 47Z" stroke="none" fill="${x===353?'#eefffc':x===458?'#ffeaca':'#fff4f6'}"/>
+ </g>`).join('')}`
+}
+function kSwitch(){
+ return `<!-- ВР в задней плоскости. В передней только канал дополнительной камеры. -->
+ <path d="M339 863V745H315Q303 745 303 733V649H249V617L199 492Q197 481 208 481H233V438H237V399H257V438H337V466H328V584L315 595V609H321Q328 609 328 622V717H356Q366 717 366 731V865" fill="#f3fbfa"/>
+ <path d="M342 916V743H317Q305 743 305 731V647H250V614L201 493Q200 483 211 483H245V535H327V583L313 594V610H320Q326 610 326 622V719H354Q364 719 364 730V916Z" fill="#6ed4b9" stroke="none" id="kVFill"/>
+ <path d="M227 499L249 562H258V526H244V499Z" fill="#21483d"/>
+ <path d="M227 499H244V560L250 580H256V609H252L217 499Z" fill="#285246"/>
+ <path d="M214 499H245M245 499V559" fill="none"/>
+ <path d="M203 496L245 605L255 614L220 496Z" fill="#ecf8f6" stroke="none"/>
+ <path d="M235 439H333V466H327V537H245V474L235 466Z" fill="#f9fffd" stroke="none"/>
+ <path d="M245 509H327V587L313 596V609H259V594L245 583Z" stroke="none" fill="#f7fcfc"/>
+ <path id="kUnderSw" d="" fill="#6ad3b7" stroke="none"/>
+ <path id="kBypassFill" d="M247 483H210Q201 483 202 492L251 615H258L219 497H247Z" stroke="none" fill="#58c2ad"/>
+ <path id="kPilotFill" d="" fill="#6ed4b9" stroke="none"/>
+ <path d="M246 473V481M245 500V583L258 594V609H243M328 473V584L314 594V609H322" fill="none"/>
+ <path d="M258 575H266V538H277V610H258ZM314 575H307V538H296V610H314Z" fill="#caa36b"/>
+ <path d="M277 538H296V611H277Z" fill="#f7fcfc"/>
+ <!-- Стык с крышкой. Пружина опирается сверху на неподвижное гнездо. -->
+ <path d="M220 421H237V430H220ZM257 421H345V430H257Z" fill="#1e2732"/>
+ <path d="M254 428H317V439H304V444H267V439H254Z" fill="url(#kSteel)"/>
+ <path d="M263 437H309" stroke="#1b2b35" stroke-width="4"/>
+ <g id="kSw">
+  <path d="M265 491H307V500H323V526H307V536H294V615H278V536H265V526H246V500H265Z" fill="url(#kSteel)"/>
+  <path d="M247 505H325L329 520H243Z" fill="url(#kSeal)"/>
+  <path d="M246 500H325V506H246ZM245 520H327V529H245Z" fill="url(#kSteel)"/>
+  <path d="M267 536H305M283 541V610" stroke="#616c79" stroke-width="2.1"/>
+ </g>
+ <!-- Прямая связь камеры с пространством между поршнями. Переход на другом уровне, без тройника над ВР. -->
+ <path d="M354 683V711H275" fill="none" stroke="#779e89" stroke-width="27"/>
+ <path d="M328 450L357 467H370V483H362V710Q362 718 354 718H271V949Q271 975 246 975H184Q157 975 157 949V723Q157 697 179 697H252Q267 697 271 702H346V479L323 464" fill="#faf8ff"/>
+ <path id="kKdoFill" d="M329 452L356 468H370V482H360V710Q360 716 354 716H269V948Q269 973 246 973H184Q159 973 159 949V723Q159 699 179 699H252Q265 699 270 704H348V478L325 462Z" fill="#bba3ff" stroke="none"/>
+ <!-- Ниппель расположен наискось. Две половины обрамляют сквозной проход. -->
+ <g transform="translate(338 465) rotate(31)">
+ <path d="M-13 -6V-14H13V-6H6L4 -4H-4L-6 -6ZM-13 6V14H13V6H6L4 4H-4L-6 6Z" fill="url(#kbrass)" stroke-width="2"/>
+ <path d="M-16 0H16" stroke="#fbfcff" stroke-width="5.6"/>
+ </g>
+ <path d="M366 467H398V483H366Z" fill="#faf8ff" stroke="none"/>
+ <path d="M327 448V441H338M342 483L346 486" fill="none"/>
+ `
+}
+function kHood(){
+ return `<path d="M221 424V362H306V281H383V263H531V280H580V329H561V356L581 394V424H220Z" fill="#164965"/>
+ <path d="M542 354H571V365H542Z" fill="url(#kSteel)"/>
+ <path d="M542 367H573V391H542Z" fill="#93332b"/>
+ <path d="M371 286H546V418H371Z" fill="#f6f7f6"/>
+ <path d="M338 417H570V428H338Z" fill="#262939"/>
+ <path d="M337 403H437V426H338ZM479 403H558V426H479Z" fill="#627581"/>
+ <!-- Упор № 28 и отпускной клапан № 30 в продольном разрезе буфера. -->
+ <path d="M110 358Q110 342 128 342H341Q354 343 354 355V406H317V425H110Z" fill="#273c58"/>
+ <path d="M124 351H277V356H324V404H257V441H237V404H190V425H171V404H124Z" fill="#fbfcfd"/>
+ <path d="M172 411H189V427H172ZM238 423H256V446H238Z" stroke="none" fill="#fbfcfd"/>
+ <path d="M171 424V401M190 424V403H237V440M257 441V404" fill="none"/>
+ <path d="M110 358H118V349H137V406H118V397H110Z" fill="url(#kSteel)"/>
+ <path d="M194 351H214V371H194ZM194 395H214V403H194Z" fill="url(#kbrass)"/>
+ <path d="M194 352V371M194 395V404" stroke="#724323" stroke-width="4"/>
+ <path d="M215 353H274V371H215Z" fill="#7892a6"/>
+ <path d="M275 364H319V397H275Z" fill="#e1e9ed"/>
+ <path id="kBleedRoom" d="M215 373H274V401H256V443H239V402H215Z" stroke="none" fill="#6ed4b9"/>
+ <g transform="translate(138 380) rotate(-90)"><g id="kReleaseSpring">${kCoil(0,0,10,42,5,3.8)}</g></g>
+ <g id="kRelease">
+ <path d="M181 353H192V375H278V384H192V403H181Z" fill="url(#kbrass)"/>
+ <path d="M190 352H195V375H190ZM190 384H195V403H190Z" fill="#902f32"/>
+ <path d="M274 369H299V356H319V403H299V392H274Z" fill="url(#kbrass)"/>
+ </g>
+ <path d="M319 363H336V399H319" fill="#d9e8e9"/>
+ <path d="M139 352H180M139 403H172" stroke-width="3"/>
+ `
+}
+function kTop254(){
+ return `<!-- Ручка прикреплена к хомуту стакана. Проекция зависит от угла поворота, высота постоянна. -->
+ <g id="kGrip254" class="kCall" role="button" aria-label="Увеличить вид ручки" data-act="lab-handle" tabindex="0">
+  <g id="kProjection" transform="translate(458 0)">
+   <path d="M-65 216H-135Q-151 216 -160 235L-176 271H-189L-198 276H-376A31 31 0 0 0 -376 338H-188L-181 336H-110V315H-100V264H-65Z" fill="url(#kbrass)"/>
+   <path d="M-104 268H-152L-169 288H-367" fill="none" stroke="#fff1ae" stroke-width="4" stroke-linecap="round"/>
+   <path d="M-105 298H-344L-356 310L-344 323H-105Z" fill="#fffdf3"/>
+   <g transform="translate(-343 310) rotate(-90)">${kCoil(0,0,9,123,15,3.8)}</g>
+   <path d="M-219 299H-125L-100 310L-125 322H-219Z" fill="url(#kSteel)"/>
+   <path d="M-175 295H-129V309H-175Z" fill="#d39a2e"/>
+   <circle cx="-165" cy="304" r="4" fill="#303941"/>
+   <path d="M-189 274V298M-187 323V336" stroke="#aa6916"/>
+   <path d="M62 213H98A25 25 0 0 1 98 263L62 266Z" fill="url(#kbrass)"/>
+   <circle cx="98" cy="237" r="14" fill="url(#kSteel)"/>
+   <path d="M98 226V248" stroke="#314459" stroke-width="4"/>
+  </g>
+  <path d="M373 215H543V269H373Z" fill="url(#kbrass)"/>
+ </g>
+ <g clip-path="url(#kCupWindow)">
+  <g id="kCup">
+   <path d="M439 149H477V241H439Z" fill="url(#kSteel)"/>
+   ${Array.from({length:9},(_,i)=>`<path d="M439 ${153+i*5}l38 3" stroke="#586672" stroke-width="2.4"/>`).join('')}
+   <path d="M430 135H486V154H430ZM431 177H485V192H431Z" fill="#9c302a"/>
+   <path d="M390 411V204L411 192H424V188H492V192H505L526 204V411H509V217H407V411Z" fill="url(#kBronze)"/>
+   ${Array.from({length:6},(_,i)=>`<path d="M391 ${283+i*22}H382V${294+i*22}H391M525 ${283+i*22}H534V${294+i*22}H525" fill="#be6539"/>`).join('')}
+   <path d="M407 217H509V404H407Z" fill="#fffdf6"/>
+   <path d="M413 228H442L458 235L474 228H503V241H480V248H436V241H413Z" fill="url(#kSteel)"/>
+   <path d="M441 216H475V225L458 234L441 225Z" fill="#717d86"/>
+  </g>
+  <g id="kAdjust">${kCoil(458,246,39,119,6,8.4)}</g>
+ </g>
+ <path d="M346 405H427V424H346ZM489 405H565V424H489Z" fill="url(#kSteel)"/>
+ <g id="kGripEnd" opacity="0" fill="url(#kbrass)" class="kCall" data-act="lab-handle">
+  <path d="M377 221H539V265H482V323H434V265H377Z"/>
+  <rect x="423" y="280" width="70" height="62" rx="26"/>
+  <circle cx="458" cy="311" r="23" stroke="#a86422"/>
+ </g>
+ `
+}
+function kRam254(){
+ return `<!-- Полость управления, монодисковый поршень и два диска одного поршня. -->
+ <path d="M353 429H558V449H549V604H368V482H365V467H353Z" fill="#fffefa" stroke="none"/>
+ <path d="M355 431V467M367 483V613M553 432V519M551 578V603" fill="none"/>
+ <path d="M355 467H370V483H355Z" fill="#faf8ff" stroke="none"/>
+ <path id="kBetween" d="" fill="#bba3ff" stroke="none"/>
  <g id="kSingle">
- <path d="M364 132H446V144H421V153H389V144H364Z" fill="url(#kSteel)"/>
- <path d="M395 146H415V176L436 183H466V190H416V230H394V190H344V183H374L395 176Z" fill="#82434a"/>
- <path d="M399 146H411V184H399Z" fill="url(#kbrass)" stroke="none"/>
+  <path d="M413 369H432V360H484V369H503V378H413Z" fill="url(#kSteel)"/>
+  <path d="M403 379H513V386H403Z" fill="#883939"/>
+  <path d="M354 432H394L423 401H493L522 432H562V448H492V452H424V448H354Z" fill="#682535"/>
+  <path d="M361 437H398L425 407H491L518 437H557V444H361Z" fill="#893340" stroke="none"/>
+  <path d="M438 383H449L458 391L467 383H478V451H468V462H448V451H438Z" fill="url(#kbrass)"/>
+  <path d="M354 434H394M523 434H561" stroke="#b36165" stroke-width="3.3"/>
+  <path d="M447 385L458 393L469 385" fill="none" stroke="#725122" stroke-width="2.5"/>
  </g>
  <g id="kPistons">
-  <path d="M344 250H396V245H414V250H466V271H344Z" fill="url(#kbrass)"/>
-  <path d="M344 256H466V265H344Z" fill="#aa5a3f"/>
-  <path d="M344 303H466V325H423V386H413V325H397V386H387V325H344Z" fill="url(#kbrass)"/>
-  <path d="M344 309H466V319H344Z" fill="#aa5a3f"/>
-  <path d="M388 269H422V279H397V326H387V276Z" fill="url(#kbrass)"/>
-  <path d="M413 294H423V326H413Z" fill="url(#kbrass)"/>
-  <path d="M397 385V288Q397 279 406 279H426V294H413V385" fill="#f5fbff" stroke="none"/>
-  <path d="M397 386V288Q397 279 406 279H426M426 294H413V386" fill="none"/>
-  <path d="M388 383H396M414 383H422" stroke="#9e6124" stroke-width="3"/>
+  <path d="M367 485H430L442 477H474L486 485H550V494H537V506H550V514H481L475 509H441L435 514H367V506H380V494H367Z" fill="url(#kbrass)"/>
+  <path d="M368 494H379V505H368ZM538 494H549V505H538Z" fill="#a05947"/>
+  <path d="M405 513V502Q405 497 411 497H506Q512 497 512 502V513H474V519H442V513Z" fill="#a78b45"/>
+  <path d="M445 513L472 507M445 518L472 512" stroke="#785933"/>
+  <path d="M367 518H550V540H367Z" fill="url(#kSeal)"/>
+  <path d="M367 513H550V521H367ZM367 537H550V544H367Z" fill="url(#kbrass)"/>
+  <path d="M367 544H550V557H367Z" fill="#cfa839"/>
+  <path d="M367 557H550V592H367Z" fill="url(#kSeal)"/>
+  <path d="M367 554H550V561H367ZM367 588H550V598H495V611H481V645H468V612H448V645H435V611H421V598H367Z" fill="url(#kbrass)"/>
+  <path d="M435 593V543H480V557H481V593" fill="#edc342" stroke="none"/>
+  <path d="M435 613V565Q435 541 457 541H480M481 612V563" fill="none" stroke="#826029"/>
+  <circle cx="387" cy="549" r="4" fill="#7c6427"/><circle cx="418" cy="549" r="4" fill="#7c6427"/>
+  <path d="M449 645V560Q449 541 467 541H550V557H476Q467 557 467 565V645" fill="#fffefa" stroke-width="2.3"/>
+  <path d="M550 542V556" stroke="#fffefa" stroke-width="4"/>
+  <path d="M436 643H448M468 643H480" stroke="#aa7133" stroke-width="4"/>
+ </g>`
+}
+function kJets254(){
+ return `<g id="kJets">${Object.entries(kTrails).map(([id,path])=>{
+   const ctrl=['pilot','bypass','backVR'].includes(id),c=ctrl?kGreen:['nipple','gap','gapHigh','chamber','backGap','backGapHigh','backChamber','outNipple'].includes(id)?kViolet:id==='power'?kAmber:kPink;
+   const jets=kFlow(id,path,c,({pilot:5,bypass:4,chamber:5,backChamber:5,backVR:9,bleed:3,power:5,cylinders:5,backTC:5,vent:5,below:1,leak:2})[id]||1,!['nipple','outNipple','below','gap','backGap','gapHigh','backGapHigh','bleed'].includes(id));
+   return ctrl?`<g clip-path="url(#kVRDepth)">${jets}</g>`:jets
+  }).join('')}</g>
+  <g id="kSwSpring">${kCoil(286,444,17,47,4,4.1)}</g>
+  <g id="kForce" stroke="#b13a20" stroke-width="6.8" marker-end="url(#khead)"><path d="M390 493V537"/><path d="M524 493V537"/></g>`
+}
+// Выноски привязаны к движущимся частям. Увеличения используют тот же разрез.
+function kTag254(id,lines,x,y,w,px,py,side='R',size=21,key=''){
+ const hh=16+lines.length*(size+4),start=side==='R'?x:x+w;
+ const title=lines.join(' '),act=id==='cross'?'lab-planes':'lab-note'+id;
+ return `<g data-act="${act}" role="button" class="kCall" tabindex="0" aria-label="${title}" ${key?'id="'+key+'"':''}>
+ <path d="M${start} ${y}L${px} ${py}" fill="none" stroke="#516c82" stroke-width="1.9"/>
+ <circle cx="${px}" cy="${py}" r="4.3" fill="#204766" stroke="#fff" stroke-width="1.6"/>
+ <rect x="${x}" y="${y-hh/2}" width="${w}" height="${hh}" fill="#fcfdff" stroke="#b6cadd" stroke-width="1.5" rx="10"/>
+ <text x="${x+12}" y="${y-hh/2+size+5}" fill="#1e3e5b" font-size="${size}" font-weight="680">${lines.map((s,i)=>i?`<tspan x="${x+12}" dy="${size+4}">${s}</tspan>`:s).join('')}</text></g>`
+}
+const kCupLines=['10 · Нажимной стакан с левой','квадратной двухзаходной','ленточной резьбой'];
+function kDescriptions(){
+ const tag=kTag254;
+ return `<g id="kNotes">
+ ${tag(1,['1 · Ручка'],46,175,154,166,282,'L',22,'kGripName')}
+ ${tag(10,kCupLines,622,150,385,518,208,'R',21,'kCupName')}
+ ${tag(9,['9 · Пружина'],746,308,207,490,309,'R',22,'kLoadName')}
+ ${tag(13,['13 · Монодисковый','поршень'],702,426,292,512,439,'R',22,'kTagSingle')}
+ ${tag(15,['15 · Двухдисковый','поршень'],702,510,292,516,527,'R',22,'kTagDual')}
+ ${tag(15,['Полый хвостовик'],702,593,242,474,626,'R',22,'kTagStem')}
+ ${tag(18,['18 · Двухседельчатый','клапан'],712,674,292,458,659,'R',22,'kTagValve')}
+ ${tag(19,['19 · Пружина'],721,763,220,470,732,'R',22,'kTagSpring')}
+ ${tag(21,['21 · Штуцер ТЦ'],721,849,235,650,818,'R',22)}
+ ${tag(30,['30 · Отпускной','клапан'], -80,376,184,190,374,'L',20,'kTagRelease')}
+ <text id="kReleaseMain" x="-67" y="436" font-size="21" font-weight="730"></text>
+ ${tag(40,['40 · Пружина'],-80,473,188,279,462,'L',21,'kTagSmall')}
+ ${tag(0,['Ниппель','Ø0,8 мм'],-80,553,174,335,474,'L',21)}
+ ${tag(38,['38 · Переключательный','поршенёк'],-80,638,265,265,513,'L',19,'kTagSw')}
+ ${tag('cross',['Каналы ВР','и КДО'],-80,748,185,315,709,'L',21)}
+ ${tag(22,['22 · Плита'],-80,830,164,147,857,'L',21)}
+ ${tag(35,['35 · Штуцер ВР'],-80,933,198,327,885,'L',20)}
  </g>
- <g fill="#996148">
- ${[210,405,520].map(x=>`<path d="M${x-28} 520h16v37l-6 10h-10ZM${x+28} 520h-16v37l6 10h10Z"/><path fill="url(#kSteel)" d="M${x-12} 523h-6v37l-4 9h11ZM${x+12} 523h6v37l4 9h-11Z"/>`).join('')}
+ <g id="kZoomVR" font-size="21" font-weight="680" fill="#193c5c">
+  ${tag(30,['30 · Отпускной','клапан'], -103,374,203,190,370,'L',21,'kZoomRelease')}
+  <text id="kReleaseState" x="-92" y="440"></text>
+  ${tag(40,['40 · Пружина'],-103,488,192,273,465,'L',21,'kZoomSmall')}
+  ${tag(0,['Ниппель','Ø0,8 мм'],-103,560,150,335,474,'L',21)}
+  ${tag(38,['38 · Переключательный','поршенёк'],-103,637,278,266,513,'L',20,'kZoomSw')}
+  <text id="kCutMode" x="-92" y="704"></text>
+  ${tag('cross',['Каналы на','разной глубине'],-103,785,210,316,710,'L',21)}
+  <text x="-91" y="943" fill="#087462" id="kVRSide">Канал ВР</text><path d="M23 936L339 905" stroke="#56768c" stroke-dasharray="4 5" stroke-width="1.8"/>
  </g>
- <path d="M277 540H331V549H277Z" fill="#465464"/>
+ <g id="kZoomSeat" font-size="21" font-weight="680" fill="#193c5c">
+  ${tag(13,['13 · Монодисковый','поршень'],666,433,251,508,442,'R',21,'kZoomSingle')}
+  ${tag(15,['15 · Двухдисковый','поршень'],666,510,251,513,527,'R',21,'kZoomDual')}
+  ${tag(15,['Полый хвостовик'],666,581,235,474,618,'R',21,'kZoomStem')}
+  <path id="kSeatGuide" fill="none" stroke="#577187" stroke-dasharray="5 3" stroke-width="1.9"/>
+  <text x="734" y="727">Выпуск</text><text x="734" y="754" id="kExState"/>
+  <text x="734" y="815">Впуск</text><text x="734" y="842" id="kInState"/>
+  ${tag(18,['18 · Двухседельчатый','клапан'],662,655,263,458,657,'R',20,'kZoomValve')}
  </g>
- <g fill="#43367d" text-anchor="middle" font-weight="740" font-size="17" class="kCall" data-act="lab-vkdo"><text x="304" y="479">КДО</text><text x="304" y="501" font-size="16">0,3 л</text></g>
- <g text-anchor="middle" fill="#294965" font-size="18" font-weight="740"><text x="96" y="169">Ат</text><text x="536" y="329">Ат</text>
- <text x="210" y="595" fill="${kGreen}" class="kCall" data-act="lab-vvr">ВР</text><text x="405" y="595" fill="${kAmber}" class="kCall" data-act="lab-vpm">ПМ</text><text x="520" y="595" fill="${kPink}" class="kCall" data-act="lab-vtc">ТЦ</text></g>
- <g id="kJets">
- ${Object.entries(q).map(([id,path])=>kFlow(id,path,['pilot','bypass','backVR'].includes(id)?kGreen:['nipple','gap','chamber','backGap','backChamber','outNipple'].includes(id)?kViolet:id==='power'?kAmber:kPink,({pilot:5,bypass:3,chamber:4,backChamber:4,backVR:7,bleed:3,power:5,cylinders:5,backTC:5,vent:5,below:1,leak:2})[id]||1)).join('')}
+ <g id="kZoomHandle" fill="#173955">
+  ${tag(10,kCupLines,626,147,456,518,212,'R',25,'kZoomCupName')}
+  ${tag(9,['9 · Пружина'],742,314,270,483,301,'R',27,'kZoomLoad')}
+  ${tag(13,['13 · Монодисковый','поршень'],702,428,349,510,440,'R',27,'kZoomMono')}
+  ${tag(1,['1 · Ручка'],40,170,213,167,289,'L',27,'kZoomGrip')}
+ </g>`
+}
+function kSection(){
+ return `<svg id="kvDiagram" class="kdiagram" viewBox="-94 85 1118 980" role="group" aria-label="Разрез КВТ № 254. Давление и направление движения воздуха">
+ ${k254Defs()}${kArmView()}
+ <g id="kValveBody">
+ <g stroke="#1b303a" stroke-width="2.65" stroke-linejoin="round" fill="none">
+ ${kCasting()}${kSwitch()}${kHood()}${kTop254()}${kRam254()}
  </g>
- <g id="kForce" stroke="#bb3924" stroke-width="4.6" marker-end="url(#khead)"><path d="M356 291V311"/><path d="M454 291V311"/></g>
+ <g text-anchor="middle" font-weight="770" font-size="29" class="kCall" data-act="lab-vkdo" fill="#493080">
+  <text x="215" y="840">КДО</text><text x="215" y="878" font-size="25">0,3 л</text>
  </g>
- <g id="kZoomHandle" font-size="14.8" font-weight="680" fill="#203f5b">
-  <g class="kCall" data-act="lab-note10" role="button" aria-label="10 · ${kbook[10][0]}" tabindex="0">
-    <path d="M456 78L490 62" fill="none" stroke="#587086" stroke-width="1.25"/>
-    <text x="495" y="-16">10 · Нажимной<tspan x="495" dy="18">стакан с левой</tspan><tspan x="495" dy="18">квадратной</tspan><tspan x="495" dy="18">двухзаходной</tspan><tspan x="495" dy="18">ленточной</tspan><tspan x="495" dy="18">резьбой</tspan></text>
-  </g>
-  <path id="kArmLead" fill="none" stroke="#526d80" stroke-width="1.2" stroke-dasharray="4 2"/>
-  <text x="495" y="126" class="kCall" data-act="lab-note9">9 · Пружина</text>
-  <text x="495" y="182" class="kCall" data-act="lab-note13">13 · Верхний<tspan x="495" dy="18">поршень</tspan></text>
-  <text x="495" y="244" class="kCall" data-act="lab-note15">15 · Нижний<tspan x="495" dy="18">поршень</tspan></text>
+ <g text-anchor="middle" font-size="28" fill="#294965" font-weight="780">
+ <text x="151" y="461" font-size="23">Ат</text><text x="638" y="579" font-size="23">Ат</text>
+ <text x="354" y="960" class="kCall" data-act="lab-vvr" fill="#d8fff1">ВР</text>
+ <text x="458" y="1024" class="kCall" data-act="lab-vpm" fill="#ae4e00">ПМ</text>
+ <text x="609" y="960" class="kCall" data-act="lab-vtc" fill="#a82146">ТЦ</text>
  </g>
- <g id="kZoomVR" font-size="15" font-weight="680" text-anchor="end">
- <g fill="#203f5b">
-  <text x="169" y="221">Обходной</text><text x="169" y="239">канал</text>
-  <text x="169" y="312">Поршенёк</text><text x="169" y="331" id="kCutMode" fill="#087964"></text>
-  <text x="146" y="395" id="kVRSide">Канал ВР</text>
-  <rect x="243" y="103" width="99" height="45" rx="8" fill="#faf8ff" stroke="#ad9bd6"/>
-  <text x="292" y="121" text-anchor="middle" fill="#58399a">Ниппель<tspan x="292" dy="19">Ø0,8 мм</tspan></text>
+ ${kJets254()}
  </g>
- <path d="M170 241L199 254M150 390H210" fill="none" stroke="#506782" stroke-width="1.25"/>
- <path d="M172 308L249 254" id="kSwLeader" stroke="#526d80" stroke-width="1.25"/>
- <path d="M292 148V179" stroke="#f8f6ff" stroke-width="4"/><path d="M292 148V179" stroke="#6846a7" stroke-width="1.6"/>
- </g>
- <g id="kZoomSeat" font-weight="680" font-size="14.8" fill="#203f5b">
-  <text x="560" y="267">Осевой</text><text x="560" y="284">канал</text>
-  <path d="M559 288L410 317M558 373L416 384M558 429L424 426" stroke="#506782" stroke-width="1.3" stroke-dasharray="4 2" fill="none"/>
-  <text x="568" y="370">Выпуск</text><text x="568" y="389" id="kExState"/>
-  <text x="568" y="426">Впуск</text><text x="568" y="445" id="kInState"/>
-  <text x="568" y="508">Фильтр</text>
-  <path d="M563 503L426 490" stroke="#506782" stroke-width="1.2" stroke-dasharray="4 2"/>
- </g>
- <g id="kNotes">
- ${[[30,'30 · Клапан отпуска',8,208,186,149,false,174],[38,'38 · Поршенёк',8,259,246,255,false,154],[35,'35 · Штуцер ВР',8,501,191,544,false,145],[22,'22 · Плита',8,432,180,444,false,134],[40,'40 · Пружина',8,328,256,225,false,145],
- [9,'9 · Пружина',578,129,428,105,true,156],[13,'13 · Верхний поршень',578,189,439,185,true,202],
- [15,'15 · Двухдисковый',578,242,454,259,true,199],[18,'18 · Клапан',578,403,405,410,true,179],[19,'19 · Пружина',578,459,416,453,true,158],[21,'21 · Штуцер ТЦ',578,517,540,545,true,164],[15,'Полый хвостовик',578,356,417,365,true,188]].map(args=>kCall(...args)).join('')}
- <g data-act="lab-note0" class="kCall" role="button" aria-label="Ниппель Ø0,8 мм" tabindex="0">
- <path d="M285 180L268 110" fill="none" stroke="#59748a" stroke-width="1.5"/><circle cx="285" cy="179" r="3.1" fill="#204766" stroke="white"/>
- <rect x="215" y="58" width="100" height="52" rx="8" fill="white" stroke="#b8cce3"/>
- <text x="265" y="79" text-anchor="middle" font-size="15" font-weight="680" fill="#244266">Ниппель<tspan x="265" dy="19">Ø0,8 мм</tspan></text></g>
- <g data-act="lab-note10" class="kCall" role="button" aria-label="10 · ${kbook[10][0]}" tabindex="0">
- <path d="M457 78L547 54H559" fill="none" stroke="#59748a" stroke-width="1.5"/><circle cx="457" cy="78" r="3.3" fill="#204766" stroke="white"/>
- <rect x="559" y="10" width="226" height="91" rx="10" fill="white" stroke="#b8cce3"/>
- <text x="571" y="30" font-size="15" font-weight="670" fill="#244266">10 · Нажимной стакан<tspan x="571" dy="19">с левой квадратной</tspan><tspan x="571" dy="19">двухзаходной ленточной</tspan><tspan x="571" dy="19">резьбой</tspan></text></g>
- </g>
+ ${kDescriptions()}
  </svg>`
 }
-
+// Проекция рукоятки при повороте. На IV виден торец, на VI рукоятка справа.
+function kHandleProjection(index){
+ const p=$('kProjection'),end=$('kGripEnd'),a=labAngles[index];
+ if(p.dataset.angle===String(a))return;
+ const prev=p.dataset.angle==null?a:+p.dataset.angle,start=performance.now();
+ p.dataset.angle=String(a);
+ const pose=ang=>{
+  const c=Math.cos(ang*D);
+  p.setAttribute('transform','translate(458 0) scale('+(Math.abs(c)<.13?.13*Math.sign(c||1):c)+' 1)');
+  p.style.opacity=Math.min(1,Math.abs(c)*4);
+  end.style.opacity=Math.max(0,1-Math.abs(c)*4);
+  end.style.pointerEvents=Math.abs(c)<.13?'visiblePainted':'none'
+ };
+ if(prev===a||matchMedia('(prefers-reduced-motion: reduce)').matches){pose(a);return}
+ const draw=t=>{
+   if(!p.isConnected||p.dataset.angle!==String(a))return;
+   const d=clamp((t-start)/340,0,1);
+   pose(prev+(a-prev)*d*d*(3-2*d));
+   if(d<1)requestAnimationFrame(draw)
+ };
+ requestAnimationFrame(draw)
+}
+function kLine254(key,px,py,x,y){
+ const el=$(key);if(!el)return;
+ const dot=el.querySelector('circle'),line=el.querySelector('path');
+ if(x!==undefined)line.setAttribute('d','M'+x+' '+y+'L'+px+' '+py);
+ else line.setAttribute('d',line.getAttribute('d').split('L')[0]+'L'+px+' '+py);
+ dot.setAttribute('cx',px);dot.setAttribute('cy',py)
+}
 function kMotion(l){
  const svg=$('kvDiagram');if(!svg)return;
  const call=(i,t)=>{if($(i).getAttribute('transform')!==t)$(i).setAttribute('transform',t)},shift=(i,y)=>call(i,'translate(0 '+y+')');
- const m=kMechanism(l),{move,drop,cup,seat}=m;
- const lift=l.isolated?35:0;
+ const m=kMechanism(l),{move,drop,seat}=m,cup=m.cup+32,lift=l.isolated?23:0;
+ const rel=l.h===0?19:0;
  shift('kCup',cup);shift('kSingle',drop);
- call('kAdjust','translate(0 '+(69+cup)+') scale(1 '+((60+drop-cup)/60)+') translate(0 -69)');
+ call('kAdjust','translate(0 '+(246+cup)+') scale(1 '+((119+drop-cup)/119)+') translate(0 -246)');
  shift('kPistons',move);shift('kValve',seat);
- call('kValveSpring','translate(0 468) scale(1 '+(1-seat/26)+') translate(0 -468)');
- call('kSwSpring','translate(0 202) scale(1 '+(1-lift/43)+') translate(0 -202)');
- shift('kSw',-lift);shift('kRelease',l.h===0?-20:0);
+ call('kValveSpring','translate(0 746) scale(1 '+(1-seat/35)+') translate(0 -746)');
+ call('kSwSpring','translate(0 444) scale(1 '+(1-lift/47)+') translate(0 -444)');
+ shift('kSw',-lift);
+ call('kReleaseSpring','scale(1 '+(1-rel/42)+')');call('kRelease','translate('+(-rel)+' 0)');
  call('kTurn','rotate('+(-labAngles[l.h])+')');
+ kHandleProjection(l.h);
  for(let i=0;i<6;i++)$('kPos'+i).classList.toggle('on',i===l.h);
  const tint=(i,p)=>$(i).style.opacity=Math.min(.91,.03+p/4);
- tint('kBetween',l.kdo);tint('kKdoFill',l.kdo);tint('kBelow',l.tc);tint('kPilotFill',l.pilot);tint('kVFill',l.vr);tint('kUnderSw',l.vr);$('kUnderSw').setAttribute('y',265-lift);$('kUnderSw').setAttribute('height',lift);tint('kBypassFill',l.vr);
- $('kPilotFill').setAttribute('height',62-lift);
- const f={pilot:m.fromVR,bypass:m.fromVR,nipple:m.through,gap:m.through,chamber:m.through,
- backGap:m.draining,backChamber:m.draining,outNipple:m.draining,backVR:m.toVR,bleed:m.local,
+ tint('kBetween',l.kdo);tint('kKdoFill',l.kdo);tint('kBelow',l.tc);tint('kPilotFill',l.pilot);tint('kBleedRoom',l.pilot);tint('kVFill',l.vr);tint('kUnderSw',l.vr);tint('kBypassFill',l.vr);
+ $('kUnderSw').setAttribute('d','M246 '+(527-lift)+'H326V582L312 593V610H258V593L246 582Z');
+ $('kPilotFill').setAttribute('d','M236 440H332V461H326V'+(501-lift)+'H245V474L236 466Z');
+ $('kBelow').setAttribute('d','M368 '+(597+move)+'H551V606Q593 621 593 657V692H650Q669 692 669 710Q669 730 650 730H628V910H590V730H570Q550 730 550 710Q550 693 564 693V660Q564 648 550 648H510V687H483V697H434V687H408V618H368Z');
+ $('kBetween').setAttribute('d','M357 '+(448+drop)+'H551V'+(485+move)+'H367V482H355V468H357Z');
+ const f={pilot:m.fromVR,bypass:m.bypass,nipple:m.through,gap:m.through&&move>=0,gapHigh:m.through&&move<0,chamber:m.through,
+ backGap:m.draining&&move>=0,backGapHigh:m.draining&&move<0,backChamber:m.draining,outNipple:m.draining,backVR:m.toVR,bleed:m.local,
  power:m.feed,cylinders:m.feed,below:m.feed,vent:m.vent,backTC:m.vent,leak:l.leak&&l.tc>.01};
  for(let k in f)$('kf'+k).style.display=f[k]?'':'none';
- $('kForce').style.display=m.vent||m.feed?'':'none';call('kForce',m.vent?'translate(0 572) scale(1 -1)':'translate(0 0)');
+ $('kForce').style.display=m.vent||m.feed?'':'none';call('kForce',m.vent?'translate(0 1095) scale(1 -1)':'translate(0 0)');
  $('kForce').lastElementChild.style.display=m.vent?'none':'';
- $('kBelow').setAttribute('d','M344 '+(324+move)+'H466V339H506Q530 339 530 359V568H510V359H466V364H445V420H365V364H344Z');
- $('kBetween').setAttribute('d','M343 '+(188+drop)+'H466V'+(251+move)+'H343V241H322V223H343Z');
- for(const [id,y] of [[13,185+drop],[15,259+move],[38,254-lift],[40,222-lift/2],[18,410+seat],[19,453+seat/2],[30,l.h===0?137:154]]){
-   const b=svg.querySelector('#kNotes [data-act="lab-note'+id+'"]'),dot=b.querySelector('circle'),line=b.querySelector('path');
-   dot.setAttribute('cy',y);line.setAttribute('d',line.getAttribute('d').replace(/^M([0-9.]+) [0-9.]+/,'M'+dot.getAttribute('cx')+' '+y))
- }
  $('kNotes').style.display=l.labels&&!kLens?'':'none';
  $('kZoomSeat').style.display=kLens==='valve'?'':'none';
  $('kZoomVR').style.display=kLens==='pilot'?'':'none';
  $('kZoomHandle').style.display=kLens==='handle'?'':'none';
- $('kArmView').style.display=kLens&&kLens!=='handle'?'none':'';
+ $('kArmView').style.display=kLens==='handle'?'':'none';
+ const right=l.h>=4,c=Math.cos(labAngles[l.h]*D),gripX=458-302*c;
+ const changeSide=(id,on,dx,dy,x,y)=>{
+  const e=$(id);e.setAttribute('transform','translate('+(on?dx:0)+' '+(on?dy:0)+')');
+  const box=e.querySelector('rect'),bx=+box.getAttribute('x'),w=+box.getAttribute('width');
+  kLine254(id,x-(on?dx:0),y-(on?dy:0),x>bx+(on?dx:0)+w*.5?bx+w:bx,+box.getAttribute('y')+(+box.getAttribute('height'))/2)
+ };
+ changeSide('kGripName',right,750,189,gripX,Math.abs(c)<.3?314:right?331:282);
+ changeSide('kLoadName',right||l.h===3,-668,0,490,l.h===3?351:305+(cup+drop)/2);
+ changeSide('kZoomGrip',right,749,198,gripX,Math.abs(c)<.3?314:right?331:282);
+ changeSide('kZoomLoad',right||l.h===3,-682,0,490,l.h===3?351:305+(cup+drop)/2);
+ for(const [keys,px,py] of [
+ [['kCupName','kZoomCupName'],517,216+cup],[['kTagSingle','kZoomSingle','kZoomMono'],509,440+drop],[['kTagDual','kZoomDual'],517,527+move],
+ [['kTagStem','kZoomStem'],474,622+move],[['kTagValve','kZoomValve'],462,659+seat],[['kTagSpring'],467,731+seat/2],
+ [['kTagRelease','kZoomRelease'],190-rel,367],[['kTagSw','kZoomSw'],267,513-lift],[['kTagSmall','kZoomSmall'],278,464-lift/2]
+ ])for(const k of keys)kLine254(k,px,py);
+ const label=(id,on)=>{kText(id,on?'Открыт':'Закрыт');$(id).setAttribute('fill',on?'#047758':'#855334')};
+ label('kReleaseMain',!!rel);
  if(kLens){
-  if(kLens==='handle')$('kArmLead').setAttribute('d','M490 122L431 '+(99+(cup+drop)/2)+'M490 188L439 '+(185+drop)+'M490 250L445 '+(259+move));
-  const label=(id,on)=>{kText(id,on?'Открыт':'Закрыт');$(id).setAttribute('fill',on?'#038361':'#855334')};
-  label('kExState',m.exhaust);label('kInState',m.feed);
+  label('kExState',m.exhaust);label('kInState',m.feed);label('kReleaseState',!!rel);
+  $('kSeatGuide').setAttribute('d','M725 724L477 '+(645+move*.5+seat*.5)+'M725 812L479 '+(700+seat*.5));
   kText('kVRSide',m.toVR?'К ВР':m.fromVR?'Из ВР':'Канал ВР');
-  $('kSwLeader').setAttribute('d','M172 308L249 '+(254-lift));
-  kText('kCutMode',l.isolated?'отсёк ВР':'опущен')
+  kText('kCutMode',l.isolated?'ВР отсечён':'ВР не отсечён')
  }
  for(let b of svg.querySelectorAll('.kCall'))b.classList.toggle('chosen',!!l.shot&&b.dataset.act==='lab-note'+l.shot[4]);
  kPauseSVG(svg,l)
@@ -5345,18 +5542,15 @@ function labCanvas(){
  document.body.classList.toggle('kDetail',!!kLens&&mode===2);
  if(mode===2){
   if(kLens){
-   $('kvDiagram').setAttribute('viewBox',({handle:'305 -225 340 510',pilot:'67 94 289 514',valve:'337 225 317 383'})[kLens]);
+   $('kvDiagram').setAttribute('viewBox',({handle:'-8 -341 1116 857',pilot:'-118 314 532 740',valve:'362 375 576 676'})[kLens]);
    $('lkSheet').classList.add('kFocused',kLens)
   }
   const arm=$('kArmView');
   if(kLens==='handle'){
-   arm.setAttribute('transform','translate(469 -168) scale(1.13)');
+   arm.setAttribute('transform','translate(468 -205) scale(2.45)');
    $('kValveBody').setAttribute('clip-path','url(#kHandleWindow)');
    if(!labSeq){arm.dataset.dial='H';arm.classList.add('movable');bindKDials([arm])}
-  }else if(!kLens){
-   arm.dataset.act='lab-handle';arm.classList.add('kCall');
-   arm.setAttribute('role','button');arm.setAttribute('aria-label','Увеличить вид ручки');arm.setAttribute('tabindex',0)
-  }
+  }else if(kLens)$('kValveBody').setAttribute('clip-path',kLens==='pilot'?'url(#kLeftWindow)':'url(#kRightWindow)');
  }
  if(mode===1)$('airSketch').dataset.labPos=String(l.s.pos);
  if(labZoom){let f=document.querySelector('.kFrame');f.scrollLeft=(f.scrollWidth-f.clientWidth)*.50;f.scrollTop=(f.scrollHeight-f.clientHeight)*.46}
@@ -5376,7 +5570,11 @@ function labUpdate(){
   kText('kjTail','ТМ хв. '+knum(vals.tail));kText('kjRear','ТЦ хв. '+knum(vals.rear))
  }
  kText('kcTitle',cause[0]);kText('kcText',cause[1]);
- kText('status254',l.pair&&l.view===1?(s.feed?'Впуск в ТМ':s.breath?'Выпуск из ТМ':'ТМ · '+knum(s.tm)):l.relay>0?'ПМ → ТЦ':l.relay<0?'ТЦ → Ат':l.tc>.01?'Перекрыша':'ТЦ отпущены');
+ const mech=kMechanism(l);
+ const control=mech.local?(mech.draining?'КДО → № 30 → Ат':'№ 30 → Ат'):mech.toVR?'КДО → ВР':mech.through?'ВР → КДО':mech.fromVR?'ВР → № 38':'';
+ const power=mech.feed?'ПМ → ТЦ':mech.vent?'ТЦ → Ат':l.tc>.01?'Перекрыша':'ТЦ отпущены';
+ kText('status254',l.pair&&l.view===1?(s.feed?'Впуск в ТМ':s.breath?'Выпуск из ТМ':'ТМ · '+knum(s.tm)):
+  kLens==='pilot'?control||(l.isolated?'ВР отсечён':'Нет потока'):kLens==='valve'?power:control||power);
  kText('kRequest',knum(l.request));
  if($('kLeak'))$('kLeak').classList.toggle('active',l.leak);
  for(let key of ['M','H']){
@@ -5395,12 +5593,10 @@ function labUpdate(){
  }
  const path=$('kPath');
  if(path){
-  const mech=kMechanism(l);
-  const paths=[mech.local?(mech.draining?'КДО и полость между поршнями → Ø0,8 → № 30 → Ат':'Над поршеньком → № 30 → Ат'):l.isolated?'ВР отсечён поршеньком № 38':l.source>0?'ВР → Ø0,8 → КДО и полость между поршнями':l.source<0?'КДО и полость между поршнями → Ø0,8 → ВР':mech.fromVR?'ВР → обходной канал → над поршеньком':mech.hand?'Стакан → пружина → поршни':l.vr>.001?'Управляющая полость под давлением':'Команды от ВР нет',
+  const paths=[mech.local?(mech.draining?'КДО и полость между поршнями → ниппель Ø0,8 мм → № 30 → Ат':'Над поршеньком → № 30 → Ат'):l.isolated?'ВР отсечён поршеньком № 38':mech.through?'ВР → под № 38 → обходной канал → над № 38 → ниппель Ø0,8 мм → КДО и полость между поршнями':mech.toVR?'КДО и полость между поршнями → ниппель Ø0,8 мм → обходной канал → ВР':mech.bypass?'ВР → под № 38 → обходной канал → над № 38':mech.fromVR?'ВР → под поршенёк № 38':mech.hand?'Стакан → пружина → поршни':l.vr>.001?'Управляющая полость под давлением':'Команды от ВР нет',
    mech.feed?'ПМ → впуск № 18 → ТЦ и под нижний диск':mech.vent?'ТЦ → полый хвостовик № 15 → между дисками → Ат':mech.exhaust?'Выпуск открыт · потока нет':'Оба седла закрыты'];
   if(l.shot&&labSeq.j===0&&labSeq.i===0)paths[1]='Пружина начинает передавать усилие поршню';
-  if(l.shot&&labSeq.i===1&&labSeq.j===0)paths[0]='ВР → обходной канал → над поршеньком';
-  if(l.shot&&labSeq.i===1&&labSeq.j===1)paths[1]='Хвостовик закрывает выпуск';
+  if(l.shot&&labSeq.i===1&&labSeq.j===2)paths[1]='Хвостовик закрыл выпуск. Впуск ещё закрыт.';
   if(l.pair)paths.unshift(l.scheduled?'Пример · при УР 4,25 КМ перейдёт в IV':l.isolated?'ВР локомотива отключён от КВТ':l.vr>.001?'ТМ управляет ВР. Питание ТЦ идёт из ПМ.':'ВР без команды · ТМ '+knum(l.s.tm));
   const str=paths.map(t=>'<div>'+t+'</div>').join('');if(path.innerHTML!==str)path.innerHTML=str
  }
@@ -5498,6 +5694,7 @@ function labAction(a){
  if(m==='dials'){const down=document.querySelector('.kHandles').classList.toggle('open');$('kHandlesBtn').textContent=down?'Скрыть ручки':'Показать ручки';return}
  if(m==='stock'){openStockPicker((mode,counts)=>{newConsist(mode,counts);try{localStorage.setItem(stockKey,JSON.stringify(consist))}catch{}labDemo(-1)});return}
  if(m==='trains'){labTrainInfo();return}
+ if(m==='planes'){openDialog('Два канала на разной глубине','<p>В этом месте каналы проходят один за другим. Прямого сообщения здесь нет.</p><p>От штуцера ВР воздух сначала идёт под переключательный поршенёк № 38, затем по обходному каналу над ним. Через ниппель Ø0,8 мм воздух поступает в полость между поршнями и в КДО.</p><p>В I положении клапан № 30 открывается. Давление над поршеньком падает. Поршенёк поднимается, отсекает ВР и позволяет разрядить КДО через ниппель и клапан № 30.</p>');return}
  if(m==='legend'){openDialog('Каналы КМ № 394','<p>Нажми на выноску на схеме для пояснения. Все режимы и золотник доступны в разделе КМ № 394.</p>'+Object.values(passages).map(o=>'<p><b>'+featureText(o)+'</b> · '+o.desc+'</p>').join(''));return}
  if(m[0]==='v'&&kvTerm[m.slice(1)]){let q=kvTerm[m.slice(1)];openDialog(q[0],'<p>'+q[1]+'</p>');return}
  if(m.startsWith('note')){
