@@ -134,8 +134,11 @@ dialog::backdrop{background:#16284660;backdrop-filter:blur(3px)}
 .meter b{font-size:1.26rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .meter span{color:var(--muted);font-weight:550;font-size:.81rem}
 .meter .track{margin:0;height:5px}
-#dial{touch-action:none;width:100%;height:clamp(155px,22vh,220px);cursor:grab;display:block}
-#dial:active{cursor:grabbing}
+#dial{width:100%;height:clamp(155px,22vh,220px);display:block}
+#dial,.kDial,#kArmView,.dialMark,#positions button,.kButtons button,.discPos button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dialMark{cursor:pointer;outline:none}
+.dialMark:focus-visible circle{stroke:#1554cc;stroke-width:2.5}
+#hand,#khH,#khM,#kTurn{pointer-events:none}
 #positions{display:flex;gap:4px;margin:13px 0 8px}
 #positions button{padding:8px 0;flex:1;background:var(--s);font-size:.94rem;color:#4c5b73}
 #positions button.sel{background:var(--blue);color:white}
@@ -952,7 +955,7 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 .kCall:focus-visible rect,.kCall:hover rect,.kCall.chosen rect{fill:#fff0d3;stroke:#e38a2c;stroke-width:2}
 .kCall.chosen text{fill:#99450d}
 .kjet{pointer-events:none}
-.kDial g[id]{transition:transform .19s ease-out}
+.kDial g[id^=kh]{transition:transform .19s ease-out}
 #lkSheet{isolation:isolate;contain:paint;background:#fffefa}
 #kvDiagram,#kJoint{background:#fffefa;overflow:hidden}
 .kPanel{display:flex;flex-direction:column;flex:1;min-height:0;padding:21px clamp(15px,1.45vw,24px) 25px;gap:16px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bdcbe0 transparent}
@@ -966,12 +969,15 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 .kHandles .kLever+.kLever{border-top:1px solid var(--line);padding-top:13px}
 .kLever .row>span{font-size:.84rem;font-weight:610;color:#4e6381}
 .kButtons{gap:5px;margin:9px 0 0}
-.kButtons button{background:#f0f3f8;color:#465977;font-size:.94rem;min-height:40px;padding:8px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.kButtons button{background:#f0f3f8;color:#465977;font-size:.94rem;min-height:40px;padding:8px}
 .kButtons button.sel,.kButtons button.sel:hover{color:white;background:#2359d8}
 .kButtons button.sel[id^=kbH]{background:#ad4429}
-.kDial{display:block;touch-action:none;width:100%;height:clamp(95px,19vh,166px);margin:7px auto 0;cursor:grab;user-select:none;-webkit-user-select:none}
+.kDial{display:block;width:100%;height:clamp(95px,19vh,166px);margin:7px auto 0}
 .kcombine .kDial{height:clamp(82px,13.4vh,128px)}
-.kDial:active{cursor:grabbing}
+.kDial[data-dial="H"]{--dial-ink:#ad4429}
+.kDial[data-dial="M"]{--dial-ink:#2359d8}
+.kDial .dialMark[aria-pressed=true] circle{fill:var(--dial-ink)}
+.kDial .dialMark[aria-pressed=true] text{fill:white}
 .kCause{background:#f0f5ff;border:1px solid #dce7fa;border-radius:11px;padding:14px}
 .kCause h2{color:#1b489a;font-size:1rem}
 .kPanel p{font-size:.91rem;line-height:1.48}
@@ -1128,10 +1134,6 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 @media(max-width:370px){.kCap:has(#status254){font-size:.64rem}.kQuick button{padding-inline:7px}}
 .kPaper.kFocused{justify-content:center;align-items:center}
 .kPaper.kFocused>svg{width:100%;height:100%;overflow:hidden}
-#kArmView.movable{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#kArmView.movable:active{cursor:grabbing}
-#kArmView.kCall:focus-visible>circle{stroke:#2454d0;stroke-width:4}
-#kArmView.kCall>text:first-child{pointer-events:none}
 @media(max-width:425px){.kQuick button{padding-inline:7px}.kQuick{gap:3px}.kUnder:has(.kQuick)>button:first-child{padding-inline:6px}}
 @media(max-width:365px){.kUnder:has(.kQuick)>button:first-child svg{display:none}.kQuick button{padding-inline:5px}.kUnder:has(.kQuick){gap:2px}.kUnder:has(.kQuick) button{font-size:.71rem}}
 #kJets .kjet>path:first-child{stroke-width:2.2px;stroke-opacity:.55;stroke-linecap:butt;stroke-linejoin:round}
@@ -2012,14 +2014,13 @@ function idAt(x,y){
  let res=hits.find(h=>h.object.visible&&(!h.object.userData.cut||h.point.z<=(h.object.userData.cut===2?steelcut:plane).constant));
  pickSlot=res?.object.userData.slot;return res?.object.userData.id||''
 }
-let fingers=new Map(),prevLen=0,px=0,py=0,startPt,dragging=false,isPan=false,lever=false;
+let fingers=new Map(),prevLen=0,px=0,py=0,startPt,dragging=false,isPan=false;
 cvs.oncontextmenu=e=>e.preventDefault();
 cvs.onpointerdown=e=>{
  cvs.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);px=e.clientX;py=e.clientY;isPan=e.shiftKey||e.button!==0;
- if(fingers.size===1){startPt=[px,py];dragging=false;lever=page===1&&['handle','latch','head','screw'].includes(idAt(px,py))}else{prevLen=0;dragging=true;lever=false}
+ if(fingers.size===1){startPt=[px,py];dragging=false}else{prevLen=0;dragging=true}
  $('hover').hidden=true;hot='';redrawMats()
 };
-function nearAngle(deg){return angles.reduce((j,a,i)=>Math.abs(deg-a)<Math.abs(deg-angles[j])?i:j,0)}
 cvs.onpointermove=e=>{
  let x=e.clientX,y=e.clientY;
  if(!fingers.has(e.pointerId)){
@@ -2031,20 +2032,14 @@ cvs.onpointermove=e=>{
  fingers.set(e.pointerId,[x,y]);let dx=x-px,dy=y-py;px=x;py=y;
  if(Math.hypot(x-startPt[0],y-startPt[1])>4)dragging=true;
  if(fingers.size>=2){let [q,r]=[...fingers.values()],dist=Math.hypot(q[0]-r[0],q[1]-r[1]);if(prevLen>0)zoomIn(dist/prevLen);prevLen=dist;panX+=dx/2;panY+=dy/2}
- else if(dragging&&lever){
-  let r=view.getBoundingClientRect(),a0=project(v3(0,117,0)),best=Infinity,ix=sim.pos;
-  for(let i=0;i<angles.length;i++){let a=angles[i]*D,z=project(v3(-187*Math.cos(a),117,187*Math.sin(a))),val=Math.abs(Math.atan2(Math.sin(Math.atan2(y-r.top-a0[1],x-r.left-a0[0])-Math.atan2(z[1]-a0[1],z[0]-a0[0])),Math.cos(Math.atan2(y-r.top-a0[1],x-r.left-a0[0])-Math.atan2(z[1]-a0[1],z[0]-a0[0]))));if(val<best){best=val;ix=i}}
-  if(ix!==sim.pos)setPos(ix)
- }
  else if(isPan){panX+=dx;panY+=dy}
  else if(dragging){az-=dx*.009;el=clamp(el+dy*.009,-1.56,1.56)}
  invalidate()
 };
 cvs.onpointerleave=()=>{hot='';$('hover').hidden=true;redrawMats()};
-cvs.onlostpointercapture=e=>{fingers.delete(e.pointerId);lever=false};
-cvs.onpointercancel=e=>{fingers.delete(e.pointerId);lever=false};
+cvs.onlostpointercapture=cvs.onpointercancel=e=>{fingers.delete(e.pointerId)};
 cvs.onpointerup=e=>{
- fingers.delete(e.pointerId);lever=false;
+ fingers.delete(e.pointerId);
  if(!dragging&&!isPan&&!anim&&!focusParts&&page===3){let id=idAt(e.clientX,e.clientY);if(id)labPick(id);return}
  if(!dragging&&!isPan&&!anim&&!focusParts&&page===0){
    let id=idAt(e.clientX,e.clientY);if(!id)return;
@@ -3460,31 +3455,22 @@ function meterHtml(compact=false){
  return '<div class="gaugeBar" id="gbar">'+zones.map(([id,l,title],j)=>`<div class="meter" title="${title}, кгс/см²"><div class="row"><span style="color:${airCol[id]}">${l}<span class="long short"> · ${['Питание','Резервуар','Камера','У крана'][j]}</span></span><b id="num${id}">${displayAir(sim,id)}</b></div><div class="track"><i id="bar${id}" style="width:${sim[id]*12.5}%;background:${airCol[id]}"></i></div></div>`).join('')+'</div>'
 }
 function dialHtml(){
- return `<svg id="dial" viewBox="0 0 340 225" aria-label="Перетащи рукоятку или нажми на римскую цифру">
+ return `<svg id="dial" viewBox="0 0 340 225" role="group" aria-label="Положение КМ. Нажми на римскую цифру">
  <defs><linearGradient id="dsteel" x2=".3" y2="1"><stop stop-color="#f8fafc"/><stop offset=".45" stop-color="#bfcbdc"/><stop offset=".75" stop-color="#e7ebf2"/><stop offset="1" stop-color="#99a7be"/></linearGradient>
  <linearGradient id="dh" x2="0" y2="1"><stop stop-color="#8e1328"/><stop offset=".32" stop-color="#ef4054"/><stop offset=".77" stop-color="#b11030"/><stop offset="1" stop-color="#640a1f"/></linearGradient><linearGradient id="dr" x2="0" y2="1"><stop stop-color="#ff816b"/><stop offset=".5" stop-color="#c44232"/><stop offset="1" stop-color="#762b25"/></linearGradient></defs>
  <g transform="translate(183 38)">
  <path d="M-145 0 A145 145 0 0 0 92 112" fill="none" stroke="#edf2fa" stroke-width="24" stroke-linecap="round"/>
  <path d="M-106 0 A106 106 0 0 0 67 82" fill="none" stroke="#8596ac" stroke-width="6" stroke-dasharray="1 6.4"/>
  <circle r="31" fill="url(#dsteel)" stroke="#8493a8"/><circle r="26" fill="#4a5667"/>
- ${angles.map((a,i)=>{let [x,y]=point(143,180-a);return `<g data-pos="${i}" transform="translate(${x} ${y})" style="cursor:pointer"><circle r="15" id="dpos${i}"/><text text-anchor="middle" y="5" id="dtxt${i}" font-size="14" font-weight="680">${labels[i]}</text></g>`}).join('')}
+ ${angles.map((a,i)=>{let [x,y]=point(143,180-a);return `<g class="dialMark" data-pos="${i}" data-act="pos${i}" role="button" tabindex="0" aria-label="КМ · ${labels[i]}" transform="translate(${x} ${y})"><circle r="15" id="dpos${i}"/><text text-anchor="middle" y="5" id="dtxt${i}" font-size="14" font-weight="680">${labels[i]}</text></g>`}).join('')}
  <g id="hand" transform="rotate(${-angles[sim.pos]})"><rect x="-89" y="-8" width="93" height="16" rx="5" fill="url(#dr)" stroke="#79251d"/><rect x="-125" y="-11" width="61" height="22" rx="11" fill="url(#dh)"/><circle r="21" fill="url(#dr)" stroke="#8b3026"/><path d="M-12 0l6-10h12l6 10-6 10h-12z" fill="url(#dsteel)" stroke="#7a899e"/><circle r="5" fill="#8b97a9"/></g>
  </g><text x="333" y="20" font-size="14" fill="#576c86" text-anchor="end" id="degree"></text></svg>`
-}
-function bindDial(){
- let d=$('dial'),drag=false;
- function select(e){
-  const a=new DOMPoint(e.clientX,e.clientY).matrixTransform(d.getScreenCTM().inverse());let x=183-a.x,y=a.y-38;
-  if(Math.hypot(x,y)<23)return;let deg=Math.atan2(y,x)/D;if(deg<-90)deg+=360;let idx=nearAngle(deg);
-  if(idx!==sim.pos)setPos(idx)
- }
- d.onpointerdown=e=>{let spot=e.target.closest('[data-pos]');if(spot){setPos(+spot.dataset.pos);return}drag=true;d.setPointerCapture(e.pointerId);select(e)};
- d.onpointermove=e=>{if(drag)select(e)};d.onlostpointercapture=d.onpointercancel=d.onpointerup=()=>drag=false
 }
 function updateDial(){
  let i=sim.pos;$('degree').textContent=angles[i]+'° от I';
  $('hand').setAttribute('transform','rotate('+(-angles[i])+')');
  for(let j=0;j<angles.length;j++){
+  $('dpos'+j).parentElement.setAttribute('aria-pressed',String(i===j));
   $('dpos'+j).setAttribute('fill',i===j?'#2359d8':'#edf2fa');$('dtxt'+j).setAttribute('fill',i===j?'white':'#394b67');
   let b=$('positions').children[j];b.classList.toggle('sel',i===j);b.setAttribute('aria-pressed',i===j)
  }
@@ -3532,7 +3518,7 @@ function setWork(keepCamera=false){
  $('view').hidden=worktab!==3;$('workstage').hidden=worktab===3;
  $('workstage').classList.toggle('isDrawing',worktab===0);
  if(worktab===3){$('workstage').innerHTML='';refresh3(!keepCamera);if(!keepCamera){az=.2;el=1.04}invalidate()}else drawWork();
- if(!guide){describe();controls();bindDial();updateDial()}live()
+ if(!guide){describe();controls();updateDial()}live()
 }
 const details={
  pm:'Питательная магистраль несёт воздух от главных резервуаров. В учебном примере давление в ПМ близко к 8 кгс/см². При расходе оно немного падает, затем восстанавливается.',
@@ -4919,7 +4905,7 @@ function kCall(i,name,x,y,px,py,right=true,w=166){
  const end=right?x:x+w;
  return `<g data-act="lab-note${i}" class="kCall" role="button" aria-label="${name}" tabindex="0"><path d="M${px} ${py}L${end+(right?-10:10)} ${y}H${end}" stroke="#59748a" stroke-width="1.5" fill="none"/><circle cx="${px}" cy="${py}" r="3.3" fill="#204766" stroke="white"/><rect x="${x}" y="${y-15}" width="${w}" height="30" fill="#fff" stroke="#b8cce3" rx="7"/><text x="${x+9}" y="${y+5.4}" font-size="15.3" font-weight="650" fill="#244266">${name}</text></g>`
 }
-function kArmView(){
+function kArmView(selectable){
  return `<g id="kArmView" transform="translate(117 16) scale(.96)" font-size="15" font-weight="700" text-anchor="middle" fill="#35516a">
  <rect x="-119" y="-35" width="237" height="149" fill="transparent"/>
  <text y="-34" font-size="16" data-act="lab-note1" class="kCall">1 · Ручка сверху</text>
@@ -4927,7 +4913,7 @@ function kArmView(){
  <path d="M-54 -20H35Q56 -20 56 1V27Q56 38 44 38H-54Q-61 38 -61 29V-13Q-61 -20 -54 -20Z" fill="#557a70" stroke="#193e43" stroke-width="2.1"/>
  <circle r="30" fill="#274b67" stroke="#192e3c" stroke-width="2"/>
  <g id="kTurn"><path fill="url(#kbrass)" stroke="#654016" stroke-width="2" d="M-18 -9H-70A9 9 0 0 0 -70 9H-18A21 21 0 1 0 -18 -9Z"/><path stroke="#fff1ab" stroke-width="3" stroke-linecap="round" d="M-70 -5H-24"/><circle r="12" fill="#a33a20" stroke="#713523" stroke-width="2"/><path d="M-7 -4L0 -8L7 -4V4L0 8L-7 4Z" fill="url(#kSteel)"/></g>
- ${labAngles.map((ang,n)=>{let a=ang*D,d=n===0?108:101;return `<g id="kPos${n}" transform="translate(${-Math.cos(a)*d} ${Math.sin(a)*d})"><circle r="11.5" fill="#eef4fa"/><text y="5.2">${labels[n]}</text></g>`}).join('')}</g>`
+ ${labAngles.map((ang,n)=>{let a=ang*D,d=n===0?108:101;return `<g id="kPos${n}"${selectable?` class="dialMark" role="button" tabindex="0" data-act="lab-H${n}" aria-label="КВТ · ${labels[n]}"`:''} transform="translate(${-Math.cos(a)*d} ${Math.sin(a)*d})"><circle r="11.5" fill="#eef4fa"/><text y="5.2">${labels[n]}</text></g>`}).join('')}</g>`
 }
 // Геометрия развёртки взята с учебного разреза 254. Верхний поршень
 // опирается на центр второго. Две поверхности №18 работают с разными седлами.
@@ -5233,10 +5219,10 @@ function kDescriptions(){
   ${tag(1,['1 · Ручка'],40,170,213,167,289,'L',27,'kZoomGrip')}
  </g>`
 }
-function kSection(){
+function kSection(selectable=false){
  return `<svg id="kvDiagram" class="kdiagram" viewBox="-94 85 1118 980" role="group" aria-label="Разрез КВТ № 254. Давление и направление движения воздуха">
  <rect x="-195" y="-455" width="1500" height="1600" fill="#fffefa"/>
- ${k254Defs()}${kArmView()}
+ ${k254Defs()}${kArmView(selectable)}
  <g id="kValveBody">
  <g stroke="#1b303a" stroke-width="2.65" stroke-linejoin="round" fill="none">
  ${kCasting()}${kSwitch()}${kHood()}${kTop254()}${kRam254()}
@@ -5307,7 +5293,10 @@ function kMotion(l){
  $('kReleaseArrow').setAttribute('fill',m.local?'#e83340':'#fffefa');
  call('kTurn','rotate('+(-labAngles[l.h])+')');
  kHandleProjection(l.h);
- for(let i=0;i<6;i++)$('kPos'+i).classList.toggle('on',i===l.h);
+ for(let i=0;i<6;i++){
+  const mark=$('kPos'+i);mark.classList.toggle('on',i===l.h);
+  if(mark.dataset.act)mark.setAttribute('aria-pressed',String(i===l.h))
+ }
  $('kUnderSw').setAttribute('d','M246 '+(527-lift)+'H326V582L312 593V613H258V593L246 582Z');
  $('kPilotFill').setAttribute('d','M236 439H332V461H326V'+(501-lift)+'H245V481H236Z');
  $('kBelow').setAttribute('d','M368 '+(597+move)+'H551V606Q593 621 593 657V692H650Q669 692 669 710Q669 730 650 730H628V921H590V730H570Q550 730 550 710Q550 693 564 693V660Q564 648 550 648H510V697H408V618H368Z');
@@ -5711,8 +5700,8 @@ function labShow(p){
 }
 function labHelp(){
  openDialog('Как устроен тренажёр',`<p>Значок поезда вверху возвращает в главное меню. Все три раздела работают в одном файле. Переключение между схемами в совместном режиме сохраняет давления.</p>
- <h3>КВТ № 254</h3><p>Нажми на номер положения или проведи ручку по дуге. III–VI задают ступени независимого торможения. Во II кран повторяет команду ВР. Кнопку I удерживай для отпуска локомотива. При отпускании она вернётся во II. В отдельном режиме сдвигай ползунок ВР для имитации автоматического тормоза.</p>
- <p>В «Последовательности» сравни фиксированные этапы. Стрелки у поршня показывают направление хода. На разрезе КВТ синим показана ПМ, красным — управляющий воздух от ВР, зелёным — воздух в ТЦ и на выпуске из них. Чем выше давление, тем насыщеннее цвет. В положении I красная стрелка у буфера показывает выпуск через отпускной клапан № 30. Когда выпуск заканчивается, остаётся контур стрелки. Цветные движущиеся стрелки показывают текущий поток воздуха. На паузе они останавливаются. «Ручка» показывает поворот сверху и сжатие пружины в разрезе. В свободном режиме ручку можно двигать прямо на крупном плане. «КДО» увеличивает ниппель и управляющую ветвь. «Клапан» показывает оба седла и выход через полый хвостовик. Нажми на выноску для пояснения.</p>
+ <h3>КВТ № 254</h3><p>Выбери положение нажатием на римскую цифру в ряду кнопок или на шкале. По самой ручке можно прокручивать страницу. III–VI задают ступени независимого торможения. Во II кран повторяет команду ВР. Кнопку I удерживай для отпуска локомотива. При отпускании она вернётся во II. В отдельном режиме сдвигай ползунок ВР для имитации автоматического тормоза.</p>
+ <p>В «Последовательности» сравни фиксированные этапы. Стрелки у поршня показывают направление хода. На разрезе КВТ синим показана ПМ, красным — управляющий воздух от ВР, зелёным — воздух в ТЦ и на выпуске из них. Чем выше давление, тем насыщеннее цвет. В положении I красная стрелка у буфера показывает выпуск через отпускной клапан № 30. Когда выпуск заканчивается, остаётся контур стрелки. Цветные движущиеся стрелки показывают текущий поток воздуха. На паузе они останавливаются. «Ручка» показывает поворот сверху и сжатие пружины в разрезе. В свободном режиме на крупном плане тоже можно нажимать на римские цифры. «КДО» увеличивает ниппель и управляющую ветвь. «Клапан» показывает оба седла и выход через полый хвостовик. Нажми на выноску для пояснения.</p>
  <h3>Разборка и стенд</h3><p>Вращай модель пальцем, масштабируй двумя. Нажми на оранжевый узел для выполнения шага. На стенде есть поиск по номерам и названиям. Нажми на деталь или её подпись. Рамка выделяет выбранную деталь, кнопка «Крупнее» открывает фрагмент снимка. Размеры и взаимные перемещения в 3D приближённые. Разборка следует учебной карте. Фиксатор, буфер и стакан показаны подробнее по плакату. Запрессованные втулки остаются в корпусе. Регулировочный винт с контргайкой остаётся на стакане.</p>
  <h3>КМ + КВТ</h3><p>Принята учебная схема включения КВТ как повторителя ВР. КМ меняет давление в ТМ. ВР локомотива работает от местного изменения давления, воздух из ЗР задаёт команду. Через КВТ в ТЦ локомотива поступает воздух из ПМ. Вагонные ВР подают воздух из своих ЗР в ТЦ. Зелёные полосы под поездом показывают давление в цилиндрах.</p>
  <p>Кнопка «Примеры» запускает готовый сценарий. При автоматическом торможении в примере КМ переходит из V в IV при снижении давления УР до 4,25. При ручном управлении положение выбираешь сам. Для совместного режима принято большее из двух воздействий. Темп, объёмы и характеристика ВР условны. Не учитываются особенности отдельных серий локомотивов, режимы загрузки и схема с дополнительными реле давления.</p>
@@ -5837,9 +5826,9 @@ function kLever(k){
  const head=k?'КВТ':'КМ',type=k?'H':'M',col=k?'#af4325':'#205bce',pt=(r,u)=>[125-r*Math.cos(u*D),27+r*Math.sin(u*D)];
  return `<section class="kLever"><div class="row"><h2>${head} ${k?'№ 254':'№ 394'}</h2><span id="klab${type}"></span></div>
  <div class="kButtons">${labels.map((n,i)=>kBtn(type+i,head+' · '+n,n,'','id="kb'+type+i+'"')).join('')}</div>
- <svg class="kDial" data-dial="${type}" viewBox="0 0 250 137" aria-label="Поворот ручки ${head}"><path d="M${pt(90,a[0])} A90 90 0 ${k?1:0} 0 ${pt(90,a[5])}" stroke="#dce4ef" stroke-width="10" stroke-linecap="round" fill="none"/>
+ <svg class="kDial" data-dial="${type}" viewBox="0 0 250 141" role="group" aria-label="Положение ${head}. Нажми на римскую цифру"><path d="M${pt(90,a[0])} A90 90 0 ${k?1:0} 0 ${pt(90,a[5])}" stroke="#dce4ef" stroke-width="10" stroke-linecap="round" fill="none"/>
  ${Array.from({length:Math.floor((a[5]-a[0])/3)},(_,i)=>`<path stroke="#92a5bd" d="M${pt(72,a[0]+3*i)} L${pt(76,a[0]+3*i)}"/>`).join('')}
- ${a.map((u,i)=>{const [x,y]=pt(k&&i===0?105:94,u);return `<g transform="translate(${x} ${k&&i===0?11:y})"><circle r="11.5" fill="#ecf1f7"/><text fill="#324765" text-anchor="middle" y="4" font-size="12" font-weight="730">${labels[i]}</text></g>`}).join('')}
+ ${a.map((u,i)=>{const r=k?(i===0?115:94):[94,94,90,106,94,94][i], [x,y]=pt(r,u);return `<g id="kd${type}${i}" class="dialMark" role="button" tabindex="0" aria-label="${head} · ${labels[i]}" data-act="lab-${type}${i}" transform="translate(${x} ${k&&i===0?12:y})"><circle r="11.5" fill="#ecf1f7"/><text fill="#324765" text-anchor="middle" y="4" font-size="12" font-weight="730">${labels[i]}</text></g>`}).join('')}
  <circle cx="125" cy="27" r="20" fill="#ced7e5" stroke="#90a5bc"/><g id="kh${type}"><path d="M125 27H55" stroke="${col}" stroke-width="11"/><path d="M78 27H54" stroke="${col}" stroke-width="17" stroke-linecap="round"/><path d="M78 24H52" stroke="white" opacity=".3" stroke-width="3" stroke-linecap="round"/><circle cx="125" cy="27" r="15" fill="${col}"/><path d="M118 27L122 20H129L133 27L129 34H122Z" fill="#c6d3e2" stroke="#586b84"/></g></svg></section>`
 }
 function kManage(){
@@ -5860,7 +5849,6 @@ function labControls(){
  ${pair?'<div class="kTiny">Условная схема с КВТ в режиме повторителя. Зелёная полоса под кузовом показывает давление в ТЦ.</div>':''}
  <div class="kRow">${kBtn('about','Обозначения и принцип работы',ic('CircleHelp',16)+'Как это работает','link')+kBtn('home','В меню',ic('LayoutGrid',16)+'В меню','link')}</div></div>`;
  if(!pair)$('kvControl').oninput=e=>{lab.request=+e.target.value;lab.preset=-1;labUpdate()};
- bindKDials()
 }
 function kMeter(l){
  let key=l.pair?l.view===1?['pm','ur','over','tm']:l.view===2?['pm','vr','kdo','tc']:['pm','ur','tm','tc']:['pm','vr','kdo','tc'];
@@ -5869,7 +5857,7 @@ function kMeter(l){
 function labCanvas(){
  const l=lab,mode=l.pair?l.view:2;
  $('kstage').innerHTML=`<div class="kSpace">${kMeter(l)}<div class="kCap"><span>кгс/см²</span>${mode===2?'<span id="status254"></span>':''}<span id="klTitle"></span></div>
- <div class="kFrame${labZoom?' big':''}"><div class="kPaper" id="${mode===1?'chartWrap':'lkSheet'}">${mode===1?airDrawing(l.s.pos):mode===2?kSection():kJoint(l)}</div></div>
+ <div class="kFrame${labZoom?' big':''}"><div class="kPaper" id="${mode===1?'chartWrap':'lkSheet'}">${mode===1?airDrawing(l.s.pos):mode===2?kSection(kLens==='handle'&&!labSeq):kJoint(l)}</div></div>
  <div class="kUnder">${mode===2?(kLens?kBtn('whole','Весь кран',ic('ChevronLeft',15)+'Весь кран','border'):kBtn('labels','Подписи',ic('Tags',17)+'Подписи',l.labels?'lite':'border')):mode===0?kBtn('trains','Давление по вагонам',ic('ChartNoAxesColumn',16)+'По вагонам','border'):kBtn('legend','Обозначения',ic('Info',16)+'Каналы','border')}
  ${mode===2?'<div class="kQuick">'+kBtn('handle','Ручка и нажимной стакан','Ручка',kLens==='handle'?'lite':'border','aria-pressed="'+(kLens==='handle')+'"')+kBtn('pilot','Канал КДО и ниппель','КДО',kLens==='pilot'?'lite':'border','aria-pressed="'+(kLens==='pilot')+'"')+kBtn('valve','Клапан и полый хвостовик','Клапан',kLens==='valve'?'lite':'border','aria-pressed="'+(kLens==='valve')+'"')+'</div>':'<span id="status254"></span>'}${mode===0&&l.s.train?'<span class="kExtra"><b id="kjTail"></b><b id="kjRear"></b></span>':''}${kBtn('zoom','Масштаб',labZoom?ic('ZoomOut',19):ic('ZoomIn',19),'border')}</div></div>`;
  document.body.classList.toggle('kDetail',!!kLens&&mode===2);
@@ -5882,7 +5870,6 @@ function labCanvas(){
   if(kLens==='handle'){
    arm.setAttribute('transform','translate(468 -205) scale(2.45)');
    $('kValveBody').setAttribute('clip-path','url(#kHandleWindow)');
-   if(!labSeq){arm.dataset.dial='H';arm.classList.add('movable');bindKDials([arm])}
   }else if(kLens)$('kValveBody').setAttribute('clip-path',kLens==='pilot'?'url(#kLeftWindow)':'url(#kRightWindow)');
  }
  if(mode===1)$('airSketch').dataset.labPos=String(l.s.pos);
@@ -5977,7 +5964,8 @@ function labUpdate(){
   g.setAttribute('transform',rot);
   kText('klab'+key,h?(i>1?kBands[i]+' кгс/см²':kBands[i]):['Зарядка','Поездное','Без питания','С питанием','Служебное','Экстренное'][i]);
   for(let n=0;n<6;n++){
-   const el=$('kb'+key+n);el.classList.toggle('sel',n===i);el.setAttribute('aria-pressed',String(n===i))
+   const el=$('kb'+key+n);el.classList.toggle('sel',n===i);el.setAttribute('aria-pressed',String(n===i));
+   $('kd'+key+n).setAttribute('aria-pressed',String(n===i))
   }
  }
  if($('kPlay')){
@@ -6020,36 +6008,8 @@ function manualHandle(type,i){
  if(type==='M')setCombined(lab,i);else setKvt(lab,i);
  labUpdate()
 }
-function bindKDials(nodes=document.querySelectorAll('.kDial,#kbH0')){
- for(let dial of nodes){
-  const type=dial.dataset.dial||'H';
-  const upper=dial.id==='kArmView';
-  let ptr=null,started=0;
-  function set(e){
-   if(!dial.dataset.dial){manualHandle('H',0);return}
-   let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(dial.getScreenCTM().inverse());
-   const x=(upper?0:125)-p.x,y=p.y-(upper?0:27);
-   if(Math.hypot(x,y)<25)return;
-   let a=Math.atan2(y,x)/D;if(a< -90)a+=360;
-   const opts=type==='H'?labAngles:angles;
-   let ix=opts.reduce((j,v,i)=>Math.abs(a-v)<Math.abs(a-opts[j])?i:j,0);
-   if((type==='H'?lab.h:lab.s.pos)!==ix){if(!ix)started=lab.elapsed;manualHandle(type,ix)}
-  }
-  dial.onpointerdown=e=>{if(e.button!==0||upper&&e.target.closest('[data-act]'))return;ptr=e.pointerId;started=lab.elapsed;dial.setPointerCapture(ptr);set(e)};
-  dial.onpointermove=e=>{if(ptr===e.pointerId)set(e)};
-  dial.onpointerup=dial.onpointercancel=dial.onlostpointercapture=e=>{
-   if(ptr!==e.pointerId)return;ptr=null;
-   if(type==='H'&&lab.h===0){
-    if(e.type==='pointerup'&&lab.kdo>.001&&lab.elapsed-started<.2&&!lab.pause)labAdvance(lab,.2-(lab.elapsed-started));
-    setKvt(lab,1);labUpdate()
-   }
-  };
-  if(!dial.dataset.dial)dial.onclick=e=>{if(e.detail!==0)e.stopPropagation()}
- }
-}
-window.addEventListener('blur',()=>{if(lab?.h===0&&!lab.autoI&&!labSeq)setKvt(lab,1)});
 function labPressI(){
- setKvt(lab,0);lab.autoI=true;lab.hold=.38;labUpdate()
+ lab.preset=-1;setKvt(lab,0);lab.autoI=true;lab.hold=.38;labUpdate()
 }
 function labReplace(l){
  lab=l;if(l.pair)linked254=l;else single254=l
@@ -6144,7 +6104,6 @@ function labKey(e){
  if(e.key==='Escape'){labAction(labSeq?'exit':labSolo?'return':'home');return}
  if(labSeq&&e.key.startsWith('Arrow')){e.preventDefault();labAction(e.key==='ArrowLeft'?'back':'forward');return}
  if(page===3&&!labSolo&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();labAction(e.key==='ArrowRight'?'next':'prev');return}
- if(!labSeq&&(page===6||page===4)&&/^[1-6]$/.test(e.key))labAction((e.shiftKey&&page===6?'M':'H')+(+e.key-1))
 }
 
 
@@ -6158,7 +6117,7 @@ function help(){
  <p>У манометра ТМ показано давление у крана. Оно действует на поршень снизу. В поезде сравни три точки замера от головы до хвоста. Чем темнее синий цвет вагонов на полосе, тем выше давление. В длинном составе один значок обозначает группу вагонов.</p>
  <p>Под поездом показаны ЗР — запасные резервуары вагонов. Нажми на строку ЗР, чтобы сравнить каждый резервуар с ТМ прямо у его вагона. При чётном числе вагонов показан первый из двух центральных. У одиночного локомотива строки ЗР нет.</p>
  <p>У каждого вагона в модели свой участок ТМ и свой ЗР. Чем меньше перепад между ними, тем медленнее идёт зарядка. При торможении часть воздуха из ЗР расходуется на наполнение тормозного цилиндра. Объёмы, расход и работа воздухораспределителей приближённые. У пассажирских вагонов длиннее участок трубы и другой темп зарядки ЗР.</p>
- <h3>Последовательность</h3><p>В «Работе крана» открой «Пневмосхему» и нажми «Последовательность». Выбери одно из шести положений. Во II выбери сверхзарядку или подзарядку. В III и IV можно разобрать утечку и переход из V. Нажимай «Назад» и «Дальше» или стрелки клавиатуры. «Авто» меняет шаг каждые 10 секунд. Это время для чтения. Нажми на путь под пояснением, чтобы увидеть его отдельно и прочитать расшифровку каждого обозначения. Повторное нажатие вернёт остальные пути. Нажми «Поршень» под чертежом. На увеличенном разрезе зелёные стрелки показывают действие воздуха сверху, синие — снизу. Чем длиннее стрелка, тем сильнее давление с этой стороны. Нажми «Чертёж», чтобы снова увидеть все каналы. Кнопка «Выйти» возвращает к прежним давлениям и положению ручки.</p><h3>Работа крана</h3><p>Цветной чертёж использует обозначения двух плакатов и шести рисунков из учебника. Выноски с Ø дают диаметр отверстия в миллиметрах. Нажми на подпись для пояснения. «Подписи» переключают цветной разрез с выносками и чертёж со штриховкой. На разрезе подписаны постоянные каналы и элементы, относящиеся к выбранному положению. «Каналы» открывают поиск по обозначениям, «Плакат» — фотографии первых двух положений со спецификацией. Выбери «На фото» для анимации по снимку или «Оригинал» для просмотра без наложения.</p><p>Линия без движущихся стрелок показывает воздух под давлением, в том числе перед закрытым клапаном. Впуск в ТМ огибает хвостовик поршня. Этот небольшой участок за хвостовиком показан пунктиром. Стрелки показывают текущий поток. На снимках пометки от руки остаются на месте. Нажми на строку «Путь воздуха», чтобы проследить отдельный маршрут. Оранжевый пунктир выделяет выбранный участок без потока.</p><p>Перетаскивай ручку или нажимай цифры 1–6. В режиме «По рисункам» каждое положение запускает отдельный пример. В III и IV давление в ТМ уже снижено до 4,7 кгс/см² при 5,0 в УР. Процесс замедлен в четыре раза. «Повторить» заново запускает пример. Кнопка «Утечка» отдельно имитирует потерю воздуха из магистрали вне крана. Во II показано снятие сверхзарядки с 6,0 кгс/см². Для сравнения нажми «Подзарядка · 3,5». Скорость стрелок условна. Кнопка со значком спидометра меняет скорость расчёта давления. В «Последовательности» можно переключаться между схемой, золотником, зазорами и 3D. Выбранный шаг сохраняется. Кнопка «Выйти» вернёт прежнее состояние модели.</p><p>В режиме «С переходами» поворот ручки сохраняет давления. После V в III или IV возможен краткий выпуск из ТМ через Ат₃ до выравнивания давлений. При понижении давления в ТМ в III открывается обратный клапан, а в IV поршень опускается и открывает впуск из ПМ.</p>
+ <h3>Последовательность</h3><p>В «Работе крана» открой «Пневмосхему» и нажми «Последовательность». Выбери одно из шести положений. Во II выбери сверхзарядку или подзарядку. В III и IV можно разобрать утечку и переход из V. Нажимай «Назад» и «Дальше» или стрелки клавиатуры. «Авто» меняет шаг каждые 10 секунд. Это время для чтения. Нажми на путь под пояснением, чтобы увидеть его отдельно и прочитать расшифровку каждого обозначения. Повторное нажатие вернёт остальные пути. Нажми «Поршень» под чертежом. На увеличенном разрезе зелёные стрелки показывают действие воздуха сверху, синие — снизу. Чем длиннее стрелка, тем сильнее давление с этой стороны. Нажми «Чертёж», чтобы снова увидеть все каналы. Кнопка «Выйти» возвращает к прежним давлениям и положению ручки.</p><h3>Работа крана</h3><p>Цветной чертёж использует обозначения двух плакатов и шести рисунков из учебника. Выноски с Ø дают диаметр отверстия в миллиметрах. Нажми на подпись для пояснения. «Подписи» переключают цветной разрез с выносками и чертёж со штриховкой. На разрезе подписаны постоянные каналы и элементы, относящиеся к выбранному положению. «Каналы» открывают поиск по обозначениям, «Плакат» — фотографии первых двух положений со спецификацией. Выбери «На фото» для анимации по снимку или «Оригинал» для просмотра без наложения.</p><p>Линия без движущихся стрелок показывает воздух под давлением, в том числе перед закрытым клапаном. Впуск в ТМ огибает хвостовик поршня. Этот небольшой участок за хвостовиком показан пунктиром. Стрелки показывают текущий поток. На снимках пометки от руки остаются на месте. Нажми на строку «Путь воздуха», чтобы проследить отдельный маршрут. Оранжевый пунктир выделяет выбранный участок без потока.</p><p>Чтобы перевести ручку, нажми римскую цифру в ряду кнопок или на шкале. По ручке и шкале можно прокручивать страницу. В режиме «По рисункам» каждое положение запускает отдельный пример. В III и IV давление в ТМ уже снижено до 4,7 кгс/см² при 5,0 в УР. Процесс замедлен в четыре раза. «Повторить» заново запускает пример. Кнопка «Утечка» отдельно имитирует потерю воздуха из магистрали вне крана. Во II показано снятие сверхзарядки с 6,0 кгс/см². Для сравнения нажми «Подзарядка · 3,5». Скорость стрелок условна. Кнопка со значком спидометра меняет скорость расчёта давления. В «Последовательности» можно переключаться между схемой, золотником, зазорами и 3D. Выбранный шаг сохраняется. Кнопка «Выйти» вернёт прежнее состояние модели.</p><p>В режиме «С переходами» поворот ручки сохраняет давления. После V в III или IV возможен краткий выпуск из ТМ через Ат₃ до выравнивания давлений. При понижении давления в ТМ в III открывается обратный клапан, а в IV поршень опускается и открывает впуск из ПМ.</p>
  <p>Для тренировки включи режим «С переходами». Выбери заряженную систему, включи V до снижения давления в УР, затем IV. Включи утечку и перейди в III. Проследи за УР и ТМ. Во II открой «Как работает стабилизатор» и меняй давление в С₁.</p>
  <h3>Золотник</h3><p>В «Наложении» выбери I–VI. Зелёным показана общая площадь окон рабочего пути. Выбери номер или букву, чтобы увидеть совпадающие окна и узнать, есть ли сквозной проход. В «Разрезах 3D» можно снять слой металла до оси каждого сверления.</p>
  <h3>Точность модели</h3><p>Геометрия и углы восстановлены по учебным рисункам. Расположение окон зеркала дополнительно сверено с фотографией детали. На вкладке «Зеркало» кнопка «Как на фото» меняет только ракурс. Выемки и зазоры показаны условно, некоторые отверстия увеличены. Цвет на дисках обозначает путь. На пневмосхеме подвижные стрелки показывают текущий поток. Расположение каналов на схеме развёрнуто в одну плоскость. В обычном режиме отдельно рассчитываются давления в ПМ, УР, камере над УП и ТМ. Сравни показания «Над УП» и «ТМ». При малой разнице показания выводятся до тысячных, чтобы показать причину хода поршня. Расходы, движения и длительность процессов условны. В «Последовательности» показаны учебные примеры с фиксированными значениями. Тренажёр не предназначен для расчёта торможения реального поезда.</p>
@@ -6255,20 +6214,66 @@ function action(a){
  if(a==='next'){goStep();return}
  if(a==='back'||a==='reset'||a.startsWith('jump')){historySteps[lessonKey()]=a==='back'?Math.max(0,index()-1):a==='reset'?0:+a.slice(4);learn()}
 }
+// Положение выбирается обычным нажатием по цифре. Движение пальца
+// остаётся браузеру. Только неподвижное удержание I у КВТ даёт отпуск.
+let detentPress=null,blockedDetent=null;
+function endDetentPress(cancelled){
+ const p=detentPress;
+ if(!p)return;
+ detentPress=null;
+ clearTimeout(p.timer);
+ if(cancelled||p.held)blockedDetent=p.target;
+ if(p.held&&lab===p.session&&lab.h===0&&!lab.autoI){
+  setKvt(lab,1);labUpdate()
+ }
+}
+function movedOffDigit(e,p){
+ return Math.hypot(e.clientX-p.x,e.clientY-p.y)>8
+}
+document.addEventListener('pointerdown',e=>{
+ if(detentPress){endDetentPress(true);return}
+ blockedDetent=null;
+ const target=e.target.closest('[data-act]');
+ if(!target||!/^(pos|lab-[HM])[0-5]$/.test(target.dataset.act)||e.button!==0||!e.isPrimary)return;
+ const p=detentPress={id:e.pointerId,target,x:e.clientX,y:e.clientY,session:lab};
+ if(target.dataset.act==='lab-H0')p.timer=setTimeout(()=>{
+  if(detentPress!==p||!target.isConnected||lab!==p.session||labSeq||modal.open)return;
+  p.held=true;
+  manualHandle('H',0)
+ },280)
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+ if(detentPress?.id===e.pointerId&&movedOffDigit(e,detentPress))endDetentPress(true)
+},{passive:true});
+document.addEventListener('pointerup',e=>{
+ if(detentPress?.id===e.pointerId)endDetentPress(movedOffDigit(e,detentPress))
+},{passive:true});
+document.addEventListener('pointercancel',e=>{
+ if(detentPress?.id===e.pointerId)endDetentPress(true)
+},{passive:true});
+window.addEventListener('blur',()=>endDetentPress(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endDetentPress(true)});
+
 document.addEventListener('click',e=>{
+ const control=e.target.closest('[data-act]');
+ if(blockedDetent&&control===blockedDetent){blockedDetent=null;return}
  const p=e.target.closest('[data-port]'),t=e.target.closest('[data-detail]');
  if(page>=3&&t){const id=t.dataset.detail;openDialog(schemNames[id]||'КМ № 394','<p>'+(details[id]||portNotes[id]||'См. отдельный раздел КМ № 394.')+'</p>');return}
  if(p){selectedPort=p.dataset.port===selectedPort?'':p.dataset.port;drawWork();return}
  if(t){airSelection(t.dataset.detail);return}
- action(e.target.closest('[data-act]')?.dataset.act)
+ action(control?.dataset.act)
 });
 document.onfullscreenchange=hdr;
 document.addEventListener('keydown',e=>{
+ blockedDetent=null;
  if(modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target.matches('.dialMark')&&['Enter',' '].includes(e.key)){
+  e.preventDefault();if(!e.repeat)action(e.target.dataset.act);return
+ }
  if(page>=3){labKey(e);return}
  if(page===2){if(e.target.matches('.atPin')&&['Enter',' '].includes(e.key)){e.preventDefault();atAction(e.target.dataset.act)}if(e.key==='Escape')switchPage(0);return}
  if(e.target.matches('[data-detail]')&&['Enter',' '].includes(e.key)){e.preventDefault();airSelection(e.target.dataset.detail);return}
- if(page===1){if(guide&&['ArrowRight','ArrowLeft','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')guideAct('seqExit');else guideChange(guide.idx+(e.key==='ArrowRight'?1:-1));return}if(/^[1-6]$/.test(e.key))setPos(+e.key-1);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setPos(clamp(sim.pos+(e.key==='ArrowRight'?1:-1),0,labels.length-1))}}
+ if(page===1){if(guide&&['ArrowRight','ArrowLeft','Escape'].includes(e.key)){e.preventDefault();if(e.key==='Escape')guideAct('seqExit');else guideChange(guide.idx+(e.key==='ArrowRight'?1:-1))}}
  else if(e.key==='Escape'&&focusParts)closePart();
  else if(!quiz&&!focusParts&&e.key==='ArrowRight'){e.preventDefault();goStep()}
  else if(!quiz&&!focusParts&&e.key==='ArrowLeft'){e.preventDefault();action('back')}
