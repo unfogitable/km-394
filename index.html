@@ -253,7 +253,7 @@ svg .flow{stroke-dasharray:3 14;stroke-width:5;stroke-linecap:round;animation:ai
 @media(max-width:365px){#worktabs button{padding:7px 4px;font-size:.74rem}#workstage .seg button{font-size:.74rem;padding:6px 3px}}
 
 
-#chartWrap{--air-pm:#bf6200;--air-ur:#067e6d;--air-tm:#155bc6;--air-atm:#8943a1;min-height:320px;overflow:hidden;border:1px solid #d1d9e0;border-radius:12px;background:#fffefa;box-shadow:0 1px 3px #2337570d;padding:6px 6px 9px;margin-block:10px;align-items:center}
+#chartWrap{--air-pm:var(--tone-pm);--air-ur:var(--tone-ur);--air-tm:var(--tone-tm);--air-atm:var(--tone-atm);min-height:320px;overflow:hidden;border:1px solid #d1d9e0;border-radius:12px;background:#fffefa;box-shadow:0 1px 3px #2337570d;padding:6px 6px 9px;margin-block:10px;align-items:center}
 #chartWrap.redInk{--air-pm:#c01736;--air-ur:#c01736;--air-tm:#c01736;--air-atm:#c01736}
 #chartWrap .airSketch{max-height:100%;max-width:100%;overflow:visible}
 .plateLabels text{font-family:Georgia,"Times New Roman",serif;fill:#172431;stroke:#fffefa;paint-order:stroke;stroke-width:4.5px;stroke-linejoin:round;font-style:italic;font-weight:600}
@@ -360,7 +360,7 @@ dialog.wideDoc{width:min(94vw,830px)}
 #chartWrap .trace.highlight:is(.idle,.held) .line{stroke:#d06000;stroke-width:3.3;stroke-dasharray:6 6;opacity:1}
 #chartWrap .trace.dimmed{opacity:.13}
 #chartWrap .trace.dimmed .back,#chartWrap .trace.dimmed .fwd{display:none}
-#chartWrap.book{padding:0;background:#f8fafc;--air-pm:#b95000;--air-ur:#007856;--air-tm:#014cc5;--air-atm:#761989}
+#chartWrap.book{padding:0;background:#f8fafc}
 #chartWrap.book.redInk{--air-pm:#0049cf;--air-ur:#0049cf;--air-tm:#0049cf;--air-atm:#0049cf}
 #chartWrap.book .trace.held:not(.highlight),#chartWrap.book .trace.dimmed{display:none}
 #chartWrap .trace.highlight .haloLine,#chartWrap.book .trace .haloLine{display:block;opacity:.9}
@@ -625,9 +625,9 @@ dialog.wideDoc{width:min(94vw,830px)}
 #airSketch .bigNote{font:680 13.7px Inter,Arial,sans-serif;fill:#263d56;letter-spacing:-.31px;paint-order:stroke;stroke:#fffefa;stroke-width:2.6px;stroke-linejoin:round}
 #airSketch .bigNote.note{font-size:12px;font-weight:545}
 #airSketch .bigNote.title{font-size:15.8px;font-weight:745}
-#airSketch .bigNote.topP{fill:#067568}
-#airSketch .bigNote.bottomP{fill:#1a57b7}
-#airSketch .bigNote.inlet{fill:#a04e05}
+#airSketch .bigNote.topP{fill:var(--tone-over)}
+#airSketch .bigNote.bottomP{fill:var(--tone-tm)}
+#airSketch .bigNote.inlet{fill:var(--tone-pm)}
 #airSketch .bigNote.action{fill:#1c4ecb;font-size:16.2px}
 #airSketch.closeUP #upText{stroke-width:1.5px;font-size:13px}
 #airSketch.closeUP .hitbox.onStep{stroke-width:1.5px}
@@ -751,7 +751,7 @@ dialog.wideDoc{width:min(94vw,830px)}
 .railRead{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:baseline;gap:4px;font-weight:570;color:#536785;font-size:var(--n);letter-spacing:-.019em}
 .railRead span:nth-child(2){text-align:center}
 .railRead span:last-child{text-align:right}
-.railRead b{font-weight:720;font-size:1.13em;font-variant-numeric:tabular-nums;color:#1956b1;padding-left:2px}
+.railRead b{font-weight:720;font-size:1.13em;font-variant-numeric:tabular-nums;color:var(--tone-tm);padding-left:2px}
 .railPic{display:flex;align-items:center;justify-content:center;position:relative}
 .railPic:after{position:absolute;left:0;right:0;bottom:0;height:2px;background:#93a9c7;border-radius:1px;content:""}
 .railPic .railArt{max-height:28px;min-height:10px}
@@ -820,22 +820,22 @@ dialog.wideDoc{width:min(94vw,830px)}
  .stockChoice{padding:8px}
 }
 
-.railRead em{color:#1657b6;font-weight:710;font-style:normal;padding-right:.16em}
+.railRead em{color:var(--tone-tm);font-weight:710;font-style:normal;padding-right:.16em}
 .railRead span{white-space:nowrap}
 .railRead.zrRead{width:100%;padding:3px 0 1px;text-align:left;min-height:27px;color:#486477;border-radius:5px}
 .railRead.zrRead:hover{background:#edf9f8}
-.zrRead em,.zrRead b{color:#006e73}
+.zrRead em,.zrRead b{color:var(--tone-vr)}
 .zrRead em{display:inline-flex;gap:.22em;align-items:center}
 .zrRead em svg{width:1em;height:1em;align-self:center}
 .zrRead .zrTap>i{display:inline-block;vertical-align:middle;position:relative;top:-1px;margin-left:7px;width:clamp(24px,3.4vw,42px);height:10px;border-radius:20px;overflow:hidden;background:#dcebee;box-shadow:inset 0 0 0 1px #b4ced1}
-.zrRead .zrTap>i>i{display:block;height:100%;background:#128888;transform-origin:left}
+.zrRead .zrTap>i>i{display:block;height:100%;background:var(--tone-vr);transform-origin:left}
 .zrRead.taps2>.zrTap:last-child{grid-column:3}
 .zrRead.taps1>.zrTap{grid-column:1/-1;text-align:center}
 .zrInfo{border-collapse:collapse;width:100%;font-size:.94rem;text-align:right;font-variant-numeric:tabular-nums}
 .zrInfo td,.zrInfo th{padding:10px 7px;border-bottom:1px solid #dae4eb}
 .zrInfo th:first-child{text-align:left}
-.zrInfo tr>:nth-child(2){color:#1956b1}
-.zrInfo tr>:last-child{color:#006e73}
+.zrInfo tr>:nth-child(2){color:var(--tone-tm)}
+.zrInfo tr>:last-child{color:var(--tone-vr)}
 .zrInfo thead{background:#f3f7fb}
 .zrInfo td{font-weight:670}
 #airPanel .zrRead .zrTap>i{display:none}
@@ -985,12 +985,10 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 .kPanel .kTiny{font-size:.82rem;color:#5a6b80}
 .kSlider{padding-top:13px;border-top:1px solid #dde4ee}
 .kSlider label{justify-content:space-between;font-size:.91rem;font-weight:650}
-.kSlider label b{color:#067460}
-.kSlider input{margin:9px 0;accent-color:#088574;width:100%;height:22px;cursor:pointer}
+.kSlider label b{color:var(--tone-vr)}
+.kSlider input{margin:9px 0;accent-color:var(--tone-vr);width:100%;height:22px;cursor:pointer}
 .kPath{display:grid;gap:9px;font-size:.885rem;font-weight:545}
-.kPath>div{border-left:3px solid #5fad9e;padding:4px 10px;line-height:1.4;color:#334a67}
-.kPath>div:nth-last-child(2){border-color:#d23a3d}
-.kPath>div:last-child{border-color:#edb70a}
+.kPath>div{border-left:3px solid var(--tone-tm);padding:4px 10px;line-height:1.4;color:#334a67}
 .kPanel .stockControl{margin:0}
 .kTable{border-collapse:collapse;font-size:.86rem;width:100%;font-variant-numeric:tabular-nums}
 .kTable td,.kTable th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
@@ -1076,8 +1074,8 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
  .kcombine .open .kDial{display:block;height:123px}
  #kHandlesBtn{display:flex;padding:5px;font-size:.81rem}
  .kcombine .kUnder:has(.kExtra) #status254{display:none}
- .kcombine .kExtra{display:flex;gap:12px;font-size:.79rem;color:#2457a2}
- .kcombine .kExtra b:last-child{color:#116937}
+ .kcombine .kExtra{display:flex;gap:12px;font-size:.79rem;color:var(--tone-tm)}
+ .kcombine .kExtra b:last-child{color:var(--tone-tc)}
  .kcombine .kUnder:has(.kExtra) button:first-child{font-size:0;gap:0}
  .kcombine .kPanel{gap:9px}
  .kcombine .kHandles .kLever+.kLever{padding-top:6px}
@@ -2268,9 +2266,9 @@ function upperChamber(){
  <clipPath id="roofUP"><rect x="489" y="372" width="153" height="48"/></clipPath>
  <clipPath id="spaceUP"><path id="pistonEdge" d="M489 352H642V400H607L585 408H546L524 400H489Z"/></clipPath>
  <linearGradient id="gasShade" x1="0" x2=".14" y1="0" y2="1">
- <stop stop-color="#198e89"/><stop offset=".46" stop-color="#49b9b0"/><stop offset="1" stop-color="#98e0cc"/>
+ <stop stop-color="#744ab9"/><stop offset=".46" stop-color="#a484de"/><stop offset="1" stop-color="#d0bff1"/>
  </linearGradient>
- <radialGradient id="gasJet"><stop stop-color="#e3fff6"/><stop offset=".46" stop-color="#8cecd6" stop-opacity=".65"/><stop offset="1" stop-color="#70d7c4" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gasJet"><stop stop-color="#f5efff"/><stop offset=".46" stop-color="#bc9efa" stop-opacity=".65"/><stop offset="1" stop-color="#b895ef" stop-opacity="0"/></radialGradient>
  </defs>
  <g clip-path="url(#spaceUP)" pointer-events="none">
  <rect x="489" y="372" width="153" height="48" fill="#fffefa"/>
@@ -2288,7 +2286,7 @@ function airStream(x,y,dir,strength=1){
  ${seeds.map(([rx,ry],j)=>{
    const dx=rx+side*10,dy=ry-(x===579?0:3),beg=-.17*j,dur=.86+.13*(j%4);
    const track=start>0?`M${x+(j%3-1)*2} ${y} q0 10 ${dx} ${dy}`:`M${x+dx} ${y+dy} q${-dx} ${10-dy} ${-dx} ${-dy}`;
-   return `<circle r="${j%2?1.05:1.35}" opacity="0" fill="${j%2?'#067d75':'#ffffff'}">
+   return `<circle r="${j%2?1.05:1.35}" opacity="0" fill="${j%2?airCol.over:'#ffffff'}">
    <animateMotion path="${track}" begin="${beg}s" dur="${dur}s" repeatCount="indefinite"/>
    <animate attributeName="opacity" values="0;.92;.65;0" begin="${beg}s" dur="${dur}s" repeatCount="indefinite"/></circle>`
  }).join('')}</g>`
@@ -2345,7 +2343,7 @@ function pressurePair(s){
  function arrow(x,upper){
   const dir=upper?1:-1,cmp=p*dir,large=cmp>0;
   const height=large?21:cmp<0?9:14,wide=large?6:cmp<0?3.3:4.2;
-  const y=(upper?398:429),paint=upper?'#067568':'#1e5fbf';
+  const y=(upper?398:429),paint=upper?airCol.over:airCol.tm;
   return `<g transform="translate(${x} ${y}) scale(1 ${dir})">
   <path d="M0 0 L${-wide} -6H${-wide*.43}V${-height}H${wide*.43}V-6H${wide}Z" fill="${paint}" stroke="#fff" stroke-width=".85" stroke-linejoin="round"/></g>`
  }
@@ -2374,21 +2372,21 @@ function pistonDrawing(i){
  ${pistonTag(566,338,'','title','middle','causeTitle')}
  ${pistonTag(386,382,'Над УП','topP')}
  ${pistonTag(386,399,'','note','middle','topSense')}
- ${pointerLine(435,382,492,387,'#0a8d7b',1.2,5)}
+ ${pointerLine(435,382,492,387,airCol.over,1.2,5)}
  ${pistonTag(386,440,'Под УП · ТМ','bottomP')}
  ${pistonTag(386,457,'','note','middle','bottomSense')}
- ${pointerLine(435,439,497,439,'#2364c9',1.2,5)}
+ ${pointerLine(435,439,497,439,airCol.tm,1.2,5)}
  ${pistonTag(566,421,'УП','title','middle','upText')}
  ${pistonTag(729,386,'Поршень','note')}
  ${pistonTag(729,407,'','action','middle','travel')}
  <g id="guideMotion" visibility="hidden"><circle r="13" fill="#1a56d0"/><path d="M0-7V7M-5 2L0 7 5 2" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round"/></g>
  ${pistonTag(415,505,'','inlet','middle','seatName')}
- ${pointerLine(473,501,544,488,'#a7641b',1.1,6)}
+ ${pointerLine(473,501,544,488,airCol.pm,1.1,6)}
  ${pistonTag(355,552,'ПМ · А₂','inlet','start')}
  ${pistonTag(780,513,'','note','middle','vent')}
  ${pistonTag(751,561,'Б · ТМ','bottomP')}
  ${pistonTag(686,492,'','bottomP','middle','exitName')}
- ${pointerLine(626,488,569,480,'#2d60af',1.1,6)}
+ ${pointerLine(626,488,569,480,airCol.tm,1.1,6)}
  ${pistonTag(566,594,'Ат₃','note','middle','outLabel')}
  <g>${hitbox('piston',465,354,198,108)}${hitbox('valve',508,466,116,102)}${hitbox('UP',326,358,125,55)}${hitbox('tm',326,415,125,51)}</g>
  </svg>`
@@ -2416,7 +2414,7 @@ function stemCrossing(){
 
 
 
-let inkMode=true;
+let inkMode=false;
 const lineInk='#263341',blueInk='#bde3f9',airPaper='#fffefa';
 const schemNames={pm:'А · питательная магистраль',tm:'Б · тормозная магистраль',ur:'УР · уравнительный резервуар',G:'Калиброванное отверстие Г · Ø1,6 мм',filter:'Сетчатый фильтр',red:'Редуктор',stab:'Стабилизатор',spool:'Золотник и зеркало',piston:'Уравнительный поршень',valve:'Двухседельчатый клапан',check:'Обратный клапан',C2:'С₂ · отверстие стабилизатора',handle:'Ручка',A2:'А₂ · дополнительное питание',B:'В · канал резервуара',M:'М · отверстие Ø16 мм',GR:'ГР · подвод воздуха',R:'Р₂ и Р₃ · подвод к редуктору',K:'К · отверстие',UP:'Полость над поршнем',exhaust:'Ат · выход в атмосферу'};
 const detailParts={red:'red',stab:'stab',spool:'spool',piston:'piston',filter:'filter',check:'check',valve:'valve',C2:'jet',handle:'handle',R:'rv',K:'check',M:'mirror',GR:'mirror',UP:'piston',A2:'valve'};
@@ -2644,7 +2642,7 @@ function hintAir(){
 
 function usePlate(){return !nearPiston&&photoView&&!!figFor[sim.pos]}
 function defaultHint(){
- if(nearPiston)return '<span>Зелёные стрелки показывают давление сверху, синие — снизу. Чем длиннее стрелка, тем больше сила.<span class="shortCue"> Выбери «Чертёж», чтобы увидеть весь путь.</span></span>';
+ if(nearPiston)return '<span>Фиолетовые стрелки показывают давление сверху, бирюзовые — снизу. Чем длиннее стрелка, тем больше сила.<span class="shortCue"> Выбери «Чертёж», чтобы увидеть весь путь.</span></span>';
  if(guide?.focus>=0)return '<span>Выделен один путь.</span>'+btn('seqAll','Вернуть все пути','Все пути','class="lite"');
  if(guide&&!usePlate())return '<span>Стрелки показывают поток. Пунктирная рамка выделяет узел шага.<span class="shortCue"> Нажми на путь, чтобы увидеть его отдельно с расшифровкой.</span></span>';
  if(focusRoute!==-1)return '<span>Выделен путь '+(focusRoute+1)+'. Пунктир показывает маршрут, стрелки — текущий поток.</span>'+btn('routeOff','Показать все пути','Все пути','class="lite"');
@@ -2952,6 +2950,8 @@ function faceLeaders(top,rot,under=false){
 // Поезд за краном. Параметры условные, нужны для сравнения учебных примеров.
 // ТМ у крана (s.tm) — отдельный объём. Соседние участки обмениваются
 // одним и тем же количеством воздуха, в обоих направлениях.
+// Цвета показаний, каналов и подписей одинаковы в трёх режимах.
+const airCol={pm:'#155cc0',ur:'#7044be',over:'#7044be',tm:'#087368',vr:'#b5232e',kdo:'#b5232e',tc:'#116937',atm:'#805197',off:'#b3bfce'};
 const stockTypes=[
  {name:'Одиночный локомотив',abbr:'Локомотив',max:0,defaultN:0},
  {name:'Грузовой поезд',abbr:'Грузовой',max:120,defaultN:60,pipe:14,step:1,fill48:255},
@@ -2981,13 +2981,17 @@ function makeTrain(p){
  if(!n)return null;
  // Один участок трубы и отдельный ЗР на каждый реальный вагон.
  const cells=n,vol=cfg.pipe,step=cfg.step;
- const maxStep=mode===1?.0025:.01;
+ // Шаг влияет на ограничитель потока на стыках. Слишком крупный шаг
+ // задерживает выравнивание малых перепадов в длинном грузовом составе.
+ const maxStep=mode===1?.00125:.01;
  const taps=[...new Set([0,Math.floor((n-1)/2),n-1])];
  return {mode,n,cells,taps,vol,step,maxStep,ratio:spareLitres/vol,rate:chargeScale/cfg.fill48,pipe:new Float64Array(cells).fill(p),
   spare:new Float64Array(cells).fill(p),flow:new Float64Array(cells),
   cylinder:new Float64Array(cells),charging:false,braking:false,reference:new Float64Array(cells).fill(p),
   slope:218/Math.sqrt(step),firstLimit:.48/(1/headLitres+1/vol)/maxStep,
-  limit:.24*vol/maxStep,phase:-1,brakeTime:0,base:new Float64Array(cells)}
+  limit:.24*vol/maxStep,phase:-1,base:new Float64Array(cells),
+  wave:new Float64Array(cells).fill(-1),emergency:new Uint8Array(cells),
+  hop:step*14/260,untilHop:0}
 }
 // Для головы и вагонов действует один критерий. Каждый ВР видит свою ТМ.
 // reference — запомненное давление отпуска, localMin — минимум только
@@ -3026,10 +3030,14 @@ function alongTrain(s,t,dt){
  const b=s.train;
  if(!b)return t;
  if(b.phase!==s.pos){
-  b.phase=s.pos;b.brakeTime=0;b.base.set(b.pipe);
+  b.phase=s.pos;
+  // Перекрыша не отменяет начатую разрядку по длине состава.
+  // Новый цикл начинается после отпуска, а не при смене V на III или IV.
   if(s.pos<2)b.braking=false;
   if(s.pos>=4&&!b.braking){
-   if(!b.localMin)b.reference.set(b.pipe);b.braking=true
+   b.base.set(b.pipe);
+   if(!b.localMin)b.reference.set(b.pipe);
+   b.braking=true
   }
  }
  b.charging=false;
@@ -3041,7 +3049,18 @@ function alongTrain(s,t,dt){
 }
 function pipeStep(s,b,t,dt){
  const {pipe,spare,flow,vol,cells,cylinder}=b;
- if(s.pos>=4&&(s.breath||s.pos===5||b.brakeTime))b.brakeTime+=dt;
+ // Сигнал разрядки проходит по одному участку за hop. Он может только
+ // открыть местный выпуск, давления в трубе и ТЦ считаются отдельно.
+ b.untilHop-=dt;
+ if(b.untilHop<=0){
+  b.untilHop+=b.hop;
+  b.wave.copyWithin(1,0);
+  // Передаём перепад только при выпуске из ТМ. Вид торможения
+  // приходит к вагону вместе с волной, с той же задержкой.
+  b.wave[0]=b.braking&&s.pipeDirection<0?t:-1;
+  b.emergency.copyWithin(1,0);
+  b.emergency[0]=s.pos===5
+ }
  // Приближение изотермического обмена. Расход падает с ростом длины
  // и растёт с перепадом давления. Предельный перенос не меняет знак
  // перепада за один шаг. Сначала находим все потоки, потом меняем давления.
@@ -3057,10 +3076,11 @@ function pipeStep(s,b,t,dt){
   let p=pipe[j]+(flow[j]-(j+1<cells?flow[j+1]:0))/vol;
   // Обобщённая дополнительная разрядка при торможении. В пассажирском
   // поезде при экстренном торможении учтён эффект ускорителей.
-  if(b.brakeTime>(j+1)*b.step*14/260&&p>t){
-   const quick=b.mode===2&&s.pos===5;
+  const front=b.wave[j];
+  if(front>=0&&p>front){
+   const quick=b.mode===2&&b.emergency[j];
    const local=quick?0:Math.max(0,b.base[j]-.38);
-   if(p>local)p-=Math.min(p-local,(p-t)*Math.min(1,dt*2.4),dt*(quick?1.18:.28))
+   if(p>local)p-=Math.min(p-local,(p-front)*Math.min(1,dt*2.4),dt*(quick?1.18:.28))
   }
   if(b.localMin){
    // Совместный режим. Действие каждого вагона зависит от местного
@@ -3129,7 +3149,7 @@ function stockControl(){
 }
 function trainColor(p){
  const t=clamp(p/8,0,1);
- return 'rgb('+[209-192*t,222-149*t,240-49*t].map(Math.round).join(',')+')'
+ return 'rgb('+[210-202*t,237-122*t,232-128*t].map(Math.round).join(',')+')'
 }
 // Условная миниатюра. Каждый вагон на ней соответствует участку состава.
 function stockArt(mode,n,values){
@@ -3156,7 +3176,7 @@ function railPanel(s){
     '<i aria-hidden="true"><i id="zrFill'+j+'" style="transform:scaleX('+b.spare[j]/nominalPM+')"></i></i></span>').join('');
  return '<div id="trainLine" class="trainLine" role="group" aria-label="Давление в ТМ и запасных резервуарах вагонов, кгс/см²">'+
   '<div class="railRead">'+tmLabels.map((name,i)=>'<span>'+(name?(i===0?'<em>ТМ</em> ':'')+name+' <b id="tmPoint'+i+'">'+(i===0?displayAir(s,'tm'):numberAir(arr[i]))+'</b>':'')+'</span>').join('')+'</div>'+
-  '<div class="railPic" title="ТМ по длине состава. Чем темнее синий, тем выше давление. Вагоны показаны условно.">'+stockArt(b.mode,b.n,b.pipe)+'</div>'+
+  '<div class="railPic" title="ТМ по длине состава. Чем темнее вагон, тем выше давление в ТМ. Вагоны показаны условно.">'+stockArt(b.mode,b.n,b.pipe)+'</div>'+
   '<button class="railRead zrRead taps'+b.taps.length+'" data-act="spareInfo" aria-haspopup="dialog" title="Сравнить давление в ТМ и ЗР по вагонам">'+zr+'</button></div>'
 }
 function showSpares(s){
@@ -3268,7 +3288,7 @@ function openStockPicker(onApply=null){
 // разность давлений над диском и в ТМ. Кинематику не задаёт номер положения.
 const chamberRatio=.06, targetUR=5, nominalPM=8, tinyP=1e-6;
 function resetAir(s,ur,tm=ur){
- Object.assign(s,{chargeReturn:false,pm:nominalPM,ur,over:ur,tm,leak:false,dir:0,feed:false,breath:false,rec:false,
+ Object.assign(s,{chargeReturn:false,pm:nominalPM,ur,over:ur,tm,leak:false,dir:0,feed:false,breath:false,rec:false,pipeDirection:0,urDirection:0,
   reverse:false,stab:false,travel:0,ready:0,stabSpace:0,stabLift:0,delta:0,signal:0,fromBrake:false,initial:null,train:makeTrain(tm),elapsed:0,beginUR:ur,beginTM:tm});
 }
 function throughG(d){
@@ -3424,7 +3444,6 @@ function changeRunMode(carry){
  refreshPosition()
 }
 let sim={pos:0,carry:false,pm:8,ur:0,over:0,tm:0,pause:false,leak:false,speed:1,dir:0,feed:false,breath:false,rec:false,stab:false,reverse:false},worktab=0,faceMode=0,selectedPort='',chartDetail='',lastTick=0,needle=40;
-const airCol={pm:'#df790f',ur:'#098971',over:'#6845b9',tm:'#2670d9',atm:'#9661c6',off:'#b3bfce'};
 const numberAir=x=>x.toFixed(2).replace('.',',');
 resetAir(sim,0);
 function setPos(i){
@@ -3773,8 +3792,8 @@ function gaps(){
   <path d="M244 135l-12 6 24 7-24 7 24 7-24 7 14 7M376 135l-12 6 24 7-24 7 24 7-24 7 14 7" fill="none"/>
  </g>
  <g stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="6">
-  <g id="seatIn" stroke="#df790f"><path d="M152 156H213V120H268V75"/><path d="M185 149L195 156L185 163M261 83L268 73L275 83" stroke-width="4"/></g>
-  <g id="seatOut" stroke="#2670d9"><path d="M380 77H352V108H310V191"/><path d="M345 87L352 97L359 87M302 177L310 189L318 177" stroke-width="4"/></g>
+  <g id="seatIn" stroke="${airCol.pm}"><path d="M152 156H213V120H268V75"/><path d="M185 149L195 156L185 163M261 83L268 73L275 83" stroke-width="4"/></g>
+  <g id="seatOut" stroke="${airCol.tm}"><path d="M380 77H352V108H310V191"/><path d="M345 87L352 97L359 87M302 177L310 189L318 177" stroke-width="4"/></g>
  </g>
  <g font-weight="630" font-size="16" fill="#374b61"><text x="310" y="37" text-anchor="middle">Поршень</text><text x="66" y="60">Седло</text><text x="452" y="59">Под поршнем · ТМ</text><text x="102" y="161" fill="#b35a07">ПМ</text><text x="468" y="133">Клапан</text><text x="354" y="193" fill="#8152a6">Ат₃</text></g>
  ${pointerLine(123,56,191,56)}${pointerLine(452,54,383,72)}${pointerLine(460,128,372,124)}
@@ -4597,12 +4616,19 @@ function setKvt(l,h){
  }
 }
 function setCombined(l,i){
- const s=l.s;
- if(s.pos!==i){
-   s.chargeReturn=i===1&&s.pos===0;
-   s.pos=i
- }
- l.scheduled=0;valveState(s,0)
+ const s=l.s,old=s.pos;
+ l.scheduled=0;
+ if(old===i)return;
+ s.chargeReturn=i===1&&old===0;
+ s.pos=i;
+ valveState(s,0);
+ // Пересчитать открытые пути сразу, не сдвигая время и давления на паузе.
+ // Со следующего такта направления вновь определяются по расходам.
+ const intake=(i===0&&s.pm>s.tm+tinyP)||s.feed||s.reverse;
+ const vent=(i===5&&s.tm>tinyP)||s.breath;
+ s.pipeDirection=vent?-1:intake?1:0;
+ s.urDirection=i>=4?(s.ur>tinyP?-1:0):i===2&&s.reverse?-1:
+   i===0&&s.pm>s.ur+tinyP?1:Math.sign(s.over-s.ur)
 }
 // У каждого ВР своя точка измерения. Медленный переход с повышенного
 // зарядного давления исключается из команды торможения.
@@ -4636,7 +4662,7 @@ function kMechanism(l){
  const drop=hand?(touching?0:15+move):0;
  const connected=!l.isolated&&l.switch38<.42&&l.h!==0;
  const fromVR=connected&&(l.source>0||l.rising);
- return {hand,move,drop,exhaust,seat:r>0?14:0,cup:[-35,-32,2,8,14,20][l.h],
+ return {hand,move,drop,exhaust,pending:!!(l.pause&&!l.shot&&l.step&&!r),seat:r>0?14:0,cup:[-35,-32,2,8,14,20][l.h],
   feed:r===1,vent:r===-1&&l.tc>0,fromVR,bypass:fromVR&&l.prime>=.03,
   port:l.h===0&&l.pilot>0,through:fromVR&&l.source>0,draining:(l.h===0||connected)&&l.source<0,
   toVR:connected&&l.source<0,local:l.h===0&&(l.source<0||l.pilot>0)}
@@ -4722,6 +4748,8 @@ function runPreset(pair,i){
 const kvScenario=['Независимое торможение','Торможение через ВР','Дотормаживание','Отпуск локомотива','Отпуск через ВР','Независимый отпуск'];
 function kvCause(l){
  const h=l.h,r=l.pair&&!l.shot&&Math.abs(l.tc-l.command)<.015&&!l.source?0:l.relay,k=kSetpoints[h],strong=k>l.kdo+.001;
+ if(l.pause&&!l.shot&&h===0)return ['Отпуск на паузе',l.autoI?'После пуска начнётся отпуск локомотива. Ручка сама вернётся во II.':'Пока модель на паузе, давление не меняется. Для длительного отпуска удерживай I во время работы модели.'];
+ if(kMechanism(l).pending)return ['КВТ на паузе',l.step>0?'Давление в ТЦ пока не изменилось. После пуска откроется впуск из ПМ.':'Давление в ТЦ пока не изменилось. После пуска воздух начнёт выходить через полый хвостовик.'];
  if(h===0&&l.vr>.01&&!l.isolated)return ['Открывается отпускной клапан','Воздух уходит из полости над поршеньком № 38 через клапан № 30.'];
  if(h===0&&l.isolated&&l.switch38<1)return ['Поршенёк поднимается','Пружина № 40 сжимается. Манжета № 38 закрывает боковое окно обходного канала.'];
  if(h===0&&l.isolated&&!l.kdo&&!l.tc)return ['ТЦ локомотива отпущены','КДО и ТЦ разряжены. Клапан № 30 открыт. Поршенёк № 38 удерживает канал от ВР закрытым.'];
@@ -4729,7 +4757,7 @@ function kvCause(l){
  if(h===0)return ['I · Отпуск локомотива',l.vr>.01?'Клапан № 30 открыт. Поршенёк № 38 поднялся и отсёк ВР. КДО и полость между поршнями разряжаются через Ø0,8 мм. '+(l.tc>.01?'Поршень № 15 поднимается, воздух из ТЦ выходит через его хвостовик.':'ТЦ разряжены.'): 'Открыт отпускной клапан № 30. Команды от ВР нет. После отпускания ручка вернётся во II.'];
  if(l.isolated&&h===1&&l.relay===0)return ['ВР отсечён',l.kdo>.015?'В полости осталось давление. ТЦ следуют за ним. Удерживай I для полного отпуска.':'ТЦ локомотива отпущены. Поршенёк № 38 вернётся вниз, когда ВР снимет свою команду.'];
  if(!l.isolated&&l.switch38>0)return ['Поршенёк опускается','Подпор воздуха от ВР снят. Пружина № 40 открывает обходной канал.'];
- if(!l.pair&&l.step!==0&&l.ex<.13)return l.step>0?['Закрывается выпуск','Хвостовик № 15 опускается на клапан № 18. Только после этого откроется впуск.']:['Впуск закрыт','Давление ТЦ начинает поднимать поршень № 15.'];
+ if(l.step!==0&&l.ex<.13)return l.step>0?['Закрывается выпуск','Хвостовик № 15 опускается на клапан № 18. Только после этого откроется впуск.']:['Впуск закрыт','Давление ТЦ начинает поднимать поршень № 15.'];
  if(r<0)return ['Выпуск из ТЦ','Снизу давление сильнее. Поршень № 15 идёт вверх. Впуск закрыт, воздух из ТЦ проходит через полый хвостовик в атмосферу.'];
  if(r>0)return [strong?'Независимый впуск':'КВТ повторяет ВР',strong?'Стакан № 10 сжимает пружину. Поршни № 13 и 15 движутся вниз. Хвостовик закрывает выпуск и отжимает клапан № 18. ПМ наполняет ТЦ.':'Давление между поршнями от ВР опускает № 15. Клапан № 18 открывает путь из ПМ в ТЦ. Воздух от ВР управляет поршнем.'];
  if(l.command>.005)return ['Перекрыша · ТЦ под давлением', (strong?'Усилие пружины':'Давление между поршнями')+' уравновешено давлением ТЦ снизу. Оба седла закрыты.'+(h>=2&&l.kdo>.02?(strong?' Действует более высокая ступень КВТ.':' Давление от ВР выше выбранной ступени. Торможение сохраняется.'):'')];
@@ -4768,7 +4796,7 @@ const kvLessons=[
 
 // Единая геометрия ходов. ВР, КДО и силовой тракт разведены в плоскости разреза.
 // Один цвет обозначает один пневматический контур. Тон подписей темнее самой среды.
-const kTM='#087368',kPM='#155cc0',kVR='#b5232e',kTC='#116937',kViolet='#7044be';
+const {tm:kTM,pm:kPM,vr:kVR,tc:kTC,ur:kViolet}=airCol;
 const fillVR=[255,102,107],fillTC=[48,206,113],fillPM='#88c4ff';
 const kEmptyAir='#fafbfc';
 function kTint(t,rgb){
@@ -5423,7 +5451,7 @@ function kTrainMap(b){
   <text x="316" y="440" text-anchor="end" fill="#9d2532" font-size="18" font-weight="750">№ 38</text>
  </g>
  ${b?`${box('middle',540,221,111,'ТМ сер.',kTM)+box('tail',681,221,119,'ТМ хв.',kTM)+box('zt',540,337,111,'ЗР хв.',kVR)+box('rear',681,452,119,'ТЦ хв.',kTC)}
- <g class="kCall" data-act="lab-vrear" role="button" tabindex="0" aria-label="ВР вагона № ${b.n}"><rect x="681" y="337" width="119" height="67" rx="11" fill="#fff" stroke="#283e5a" stroke-width="2.1"/>
+ <g class="kCall" data-act="lab-vwagon" role="button" tabindex="0" aria-label="ВР вагона № ${b.n}"><rect x="681" y="337" width="119" height="67" rx="11" fill="#fff" stroke="#283e5a" stroke-width="2.1"/>
  <g text-anchor="middle" font-weight="710" font-size="18" fill="#213956"><text x="741" y="363">ВР</text><text x="741" y="389">вагона</text></g></g>
  <text id="kjcarAt" x="632" y="435" text-anchor="middle" font-size="18" font-weight="700" fill="${kTC}">Ат</text>
  <text x="599" y="480" font-size="17" text-anchor="middle" font-weight="630" fill="#455f7c">Вагон</text><text x="599" y="505" font-size="19" text-anchor="middle" font-weight="740" fill="#223858">№ ${b.n}</text>
@@ -5452,11 +5480,15 @@ function kJoint(l){
 }
 function kJointState(l){
  const s=l.s,b=s.train,m=kMechanism(l);
- const urIn=s.urDirection>0,urOut=s.urDirection<0;
+ // В IV выравнивание УР и камеры через Г не является выпуском наружу.
+ // В III обратный клапан может питать ТМ только со стороны УР.
+ const reverse=s.pos===2&&s.pipeDirection>0;
+ const urIn=s.urDirection>0&&s.pos<2&&s.rec;
+ const urOut=reverse||s.urDirection<0&&(s.pos>=4||s.pos===1&&s.stab&&!s.rec);
  const recharge=s.pipeDirection>0,apply=s.pipeDirection<0;
  const localCharge=!l.applied&&s.tm>l.zr+.002;
  const flow={
-  supply:recharge||urIn&&s.pos<=1,urIn,urOut,recharge,apply,kmVent:apply||urOut&&s.pos!==2,
+  supply:recharge&&!reverse||urIn,urIn,urOut,recharge,reverse,apply,kmVent:apply||urOut&&!reverse,
   fill:m.feed,toTC:m.feed,backLoco:m.vent,toAt:m.vent,locAir:localCharge,store:localCharge,
   zrControl:l.vrDir>0,couple:m.fromVR,unCouple:m.toVR,vrExhaust:m.toVR||l.vrDir<0,
   localAir:m.local,toKdo:m.through,fromKdo:m.draining
@@ -5469,13 +5501,14 @@ function kJointState(l){
  }
  const power=m.feed?'ПМ → КВТ → ТЦ':m.vent?'ТЦ → КВТ → Ат':l.tc>.004?'Перекрыша':'Отпущено';
  const local=m.local?'КДО → № 30 → Ат':m.through?'ВР → КВТ → КДО':m.toVR?'КДО → ВР → Ат':l.isolated?'ВР отсечён':'';
- const route=local&&(m.feed||m.vent)?local+'     ·     '+power:local?local+(l.isolated&&!m.local?'  ·  '+power:''):
+ const route=m.pending?(l.step>0?'После пуска · ПМ → КВТ → ТЦ':'После пуска · ТЦ → КВТ → атмосфера'):
+  local&&(m.feed||m.vent)?local+'     ·     '+power:local?local+(l.isolated&&!m.local?'  ·  '+power:''):
   m.feed?'ПМ → КВТ → ТЦ локомотива':m.vent?'ТЦ локомотива → КВТ → атмосфера':
-  apply?'ТМ → КМ → атмосфера':recharge?'ПМ → КМ → ТМ':flow.wagon?'Вагон № '+b.n+'    ЗР → ВР → ТЦ':
+  apply?'ТМ → КМ → атмосфера':reverse?'УР → обратный клапан → ТМ':recharge?'ПМ → КМ → ТМ':flow.wagon?'Вагон № '+b.n+'    ЗР → ВР → ТЦ':
   flow.wagonRelease?'Вагон № '+b.n+'    ТЦ → ВР → атмосфера':l.tc>.004?'ТЦ локомотива под давлением. Оба седла закрыты.':
   b&&b.cylinder.some(v=>v>.004)?'Локомотив отпущен. В вагонах ещё есть давление в ТЦ.':
   localCharge||flow.wagonfill?'ТМ → ВР → запасный резервуар':urIn?'ПМ → КМ → УР':urOut?'Снижение давления в УР':'Тормоза отпущены';
- return {flow,route}
+ return {flow,route,pending:m.pending}
 }
 function kJointUpdate(l){
  const s=l.s,b=s.train,svg=$('kJoint');if(!svg)return;
@@ -5486,10 +5519,10 @@ function kJointUpdate(l){
   if(el.getAttribute('width')!==w)el.setAttribute('width',w);
   kText('kbr'+key,'ТЦ '+knum(vals[key]))
  }
- const {flow,route}=kJointState(l);
+ const {flow,route,pending}=kJointState(l);
  kText('kqkm',labels[s.pos]);kText('kqkv',labels[l.h]);
  kText('kRouteCaption',route);
- kText('kJointCaption',flow.fill?'Наполнение':flow.toAt?'Выпуск':l.tc>.004?'Перекрыша':'Отпущено');
+ kText('kJointCaption',pending?'На паузе':flow.fill?'Наполнение':flow.toAt?'Выпуск':l.tc>.004?'Перекрыша':'Отпущено');
  kText('kjKdoLabel',l.isolated?'ВР отсечён':'Управление');
  const stop=$('kClosed38'),closed=l.switch38>.42?'':'none';
  if(stop.style.display!==closed)stop.style.display=closed;
@@ -5638,7 +5671,9 @@ let single254=freshLab(false),linked254=null,lab=null,labZoom=false,labActive=0,
 const knum=n=>Number(n).toFixed(2).replace('.',','),kText=(id,text)=>{const a=$(id);if(a&&a.textContent!==text)a.textContent=text};
 const kBtn=(a,n,inside=n,cls='',attrs='')=>btn('lab-'+a,n,inside,'class="'+cls+'" '+attrs);
 const kChoice=(a,n,selected,icon='')=>kBtn(a,n,icon+n,selected?'sel':'','aria-pressed="'+selected+'"');
-const kvTerm={middle:['ТМ в середине','Местное давление ТМ в среднем вагоне. У состава с чётным числом вагонов выбран первый из двух центральных.'],zt:['ЗР последнего вагона','Запасный резервуар заряжается из местной ТМ. Когда воздухораспределитель срабатывает на торможение, воздух из ЗР идёт в ТЦ этого вагона.'],rear:['ТЦ последнего вагона','Цилиндры хвостового вагона реагируют на свой ВР. Давление в них зависит от местного изменения ТМ и запаса воздуха в ЗР.'],pm:['ПМ · питательная магистраль','Сжатый воздух из главных резервуаров питает оба крана. В типовой схеме воздух для ТЦ локомотива поступает через КВТ из ПМ.'],tm:['ТМ · тормозная магистраль','КМ меняет давление в ТМ. Снижение с темпом торможения вызывает срабатывание воздухораспределителей. В длинном поезде у хвоста изменение заметно позже.'],ur:['УР · уравнительный резервуар','Служит для управления давлением в ТМ через уравнительный поршень КМ. Объём УР 20 л.'],over:['Над УП','Давление в полости над уравнительным поршнем КМ. Снизу на поршень действует давление в ТМ.'],tc:['ТЦ локомотива','Тормозные цилиндры локомотива получают воздух через КВТ. При отпуске воздух выходит через полый хвостовик № 15 в атмосферу.'],vr:['ВР локомотива','Здесь показано давление на выходе воздухораспределителя у штуцера № 35. Оно управляет КВТ в режиме повторителя. ТЦ получает питание через клапан № 18.'],kdo:['КДО · камера дополнительного объёма','Камера 0,3 л соединена с полостью между поршнями. Отверстие Ø0,8 мм ограничивает скорость изменения давления. В I положении от длительности нажатия зависит глубина отпуска.'],zr:['ЗР локомотива','Запасный резервуар заряжается из ТМ и питает управляющую цепь ВР локомотива.'],zs:['ЗР первого вагона','Запасный резервуар заряжается из местного участка ТМ. При срабатывании вагонного ВР из ЗР наполняется ТЦ вагона.'],front:['ТЦ первого вагона','Показано давление в тормозном цилиндре первого вагона. Вагонный ВР действует по изменению ТМ. КВТ на вагонные ТЦ не влияет.'],tail:['ТМ у хвоста','Давление в тормозной магистрали у последнего вагона. У одиночного локомотива показывается давление у крана.'],km:['КМ № 394','Ручка КМ меняет давление в ТМ всего поезда. Во вкладке КМ показаны каналы самого крана.'],kv:['КВТ № 254','Управляет ТЦ локомотива. Повторяет давление от ВР, позволяет дотормозить локомотив и отпустить его независимо от вагонов.']};
+const kvTerm={
+ wagon:['ВР вагона','Воздухораспределитель реагирует на изменение давления в ТМ у этого вагона. При торможении он направляет воздух из запасного резервуара вагона в его ТЦ. При отпуске соединяет ТЦ с атмосферой. В длинном составе давление у хвоста меняется с задержкой.'],
+ middle:['ТМ в середине','Местное давление ТМ в среднем вагоне. У состава с чётным числом вагонов выбран первый из двух центральных.'],zt:['ЗР последнего вагона','Запасный резервуар заряжается из местной ТМ. Когда воздухораспределитель срабатывает на торможение, воздух из ЗР идёт в ТЦ этого вагона.'],rear:['ТЦ последнего вагона','Цилиндры хвостового вагона реагируют на свой ВР. Давление в них зависит от местного изменения ТМ и запаса воздуха в ЗР.'],pm:['ПМ · питательная магистраль','Сжатый воздух из главных резервуаров питает оба крана. В типовой схеме воздух для ТЦ локомотива поступает через КВТ из ПМ.'],tm:['ТМ · тормозная магистраль','КМ меняет давление в ТМ. Снижение с темпом торможения вызывает срабатывание воздухораспределителей. В длинном поезде у хвоста изменение заметно позже.'],ur:['УР · уравнительный резервуар','Служит для управления давлением в ТМ через уравнительный поршень КМ. Объём УР 20 л.'],over:['Над УП','Давление в полости над уравнительным поршнем КМ. Снизу на поршень действует давление в ТМ.'],tc:['ТЦ локомотива','Тормозные цилиндры локомотива получают воздух через КВТ. При отпуске воздух выходит через полый хвостовик № 15 в атмосферу.'],vr:['ВР локомотива','Здесь показано давление на выходе воздухораспределителя у штуцера № 35. Оно управляет КВТ в режиме повторителя. ТЦ получает питание через клапан № 18.'],kdo:['КДО · камера дополнительного объёма','Камера 0,3 л соединена с полостью между поршнями. Отверстие Ø0,8 мм ограничивает скорость изменения давления. В I положении от длительности нажатия зависит глубина отпуска.'],zr:['ЗР локомотива','Запасный резервуар заряжается из ТМ и питает управляющую цепь ВР локомотива.'],zs:['ЗР первого вагона','Запасный резервуар заряжается из местного участка ТМ. При срабатывании вагонного ВР из ЗР наполняется ТЦ вагона.'],front:['ТЦ первого вагона','Показано давление в тормозном цилиндре первого вагона. Вагонный ВР действует по изменению ТМ. КВТ на вагонные ТЦ не влияет.'],tail:['ТМ у хвоста','Давление в тормозной магистрали у последнего вагона. У одиночного локомотива показывается давление у крана.'],km:['КМ № 394','Ручка КМ меняет давление в ТМ всего поезда. Во вкладке КМ показаны каналы самого крана.'],kv:['КВТ № 254','Управляет ТЦ локомотива. Повторяет давление от ВР, позволяет дотормозить локомотив и отпустить его независимо от вагонов.']};
 function kvValues(l){const s=l.s,b=s.train;return {middle:b?b.pipe[Math.floor((b.n-1)/2)]:s.tm,zt:b?b.spare[b.n-1]:0,pm:s.pm,ur:s.ur,over:s.over,tm:s.tm,tail:b?b.pipe[b.n-1]:s.tm,vr:l.vr,kdo:l.kdo,tc:l.tc,zr:l.zr,zs:b?b.spare[0]:0,front:b?b.cylinder[0]:0,rear:b?b.cylinder[b.n-1]:0}}
 function initHub(){
  const cards=[
@@ -5694,7 +5729,7 @@ function labShow(p){
  if(p===5){labStand();return}
  if(p===6){
   document.body.classList.add('kcombine');labSettings={photoView,nearPiston,inkMode,focusRoute,chartDetail,dimensionsOn};
-  photoView=nearPiston=false;inkMode=true;focusRoute=-1;chartDetail='';dimensionsOn=true
+  photoView=nearPiston=false;inkMode=false;focusRoute=-1;chartDetail='';dimensionsOn=true
  }
  labLive()
 }
@@ -5852,7 +5887,7 @@ function labControls(){
 }
 function kMeter(l){
  let key=l.pair?l.view===1?['pm','ur','over','tm']:l.view===2?['pm','vr','kdo','tc']:['pm','ur','tm','tc']:['pm','vr','kdo','tc'];
- return `<div class="kMeters">${key.map((z,i)=>kBtn('v'+z,kvTerm[z][0],`<span>${({ur:'УР',tm:'ТМ',pm:'ПМ',tc:'ТЦ',vr:'ВР',kdo:'КДО',over:'Над УП'})[z]}</span><b id="kmtr${z}"></b><i><em id="kbar${z}"></em></i>`,'kMeter','style="--tone:'+({ur:kViolet,tm:kTM,pm:kPM,vr:kVR,tc:kTC,kdo:kVR,over:kViolet})[z]+(z==='tc'?';--bar:#21af54':'')+'"')).join('')}</div>`
+ return `<div class="kMeters">${key.map((z,i)=>kBtn('v'+z,kvTerm[z][0],`<span>${({ur:'УР',tm:'ТМ',pm:'ПМ',tc:'ТЦ',vr:'ВР',kdo:'КДО',over:'Над УП'})[z]}</span><b id="kmtr${z}"></b><i><em id="kbar${z}"></em></i>`,'kMeter','style="--tone:'+airCol[z]+(z==='tc'?';--bar:#21af54':'')+'"')).join('')}</div>`
 }
 function labCanvas(){
  const l=lab,mode=l.pair?l.view:2;
@@ -5900,8 +5935,8 @@ function kStableCause(l){
  if(l.shot||!l.pair)return next;
  // Пауза не удерживает устаревшие подсказки. Смена ручки применяется сразу.
  const now=performance.now(),key=l.h,prev=l.hint;
- if(!prev||prev.h!==key||l.pause){
-  l.hint={h:key,text:next,waiting:null};
+ if(!prev||prev.h!==key||l.pause||prev.paused){
+  l.hint={h:key,paused:l.pause,text:next,waiting:null};
   return next
  }
  if(next[0]===prev.text[0]&&next[1]===prev.text[1])prev.waiting=null;
@@ -5948,7 +5983,7 @@ function labUpdate(){
   }
  }
  const control=mech.local?(mech.draining?'КДО → № 30 → Ат':'№ 30 → Ат'):mech.toVR?'КДО → ВР':mech.through?'ВР → КДО':mech.fromVR?'ВР → № 38':'';
- const power=mech.feed?'ПМ → ТЦ':mech.vent?'ТЦ → Ат':l.tc>.01?'Перекрыша':'ТЦ отпущены';
+ const power=mech.pending?'КВТ на паузе':mech.feed?'ПМ → ТЦ':mech.vent?'ТЦ → Ат':l.tc>.01?'Перекрыша':'ТЦ отпущены';
  const brakingCars=l.pair&&l.view===0&&s.train?s.train.cylinder.reduce((n,p)=>n+(p>=.005),0):0;
  // Состояние локомотива не заменяет состояние всего состава.
  const overall=brakingCars?'ТЦ вагонов под давлением · '+brakingCars+' из '+s.train.n:'';
@@ -5977,15 +6012,19 @@ function labUpdate(){
  if(path){
   const paths=[mech.local?(mech.draining?'КДО и полость между поршнями → ниппель Ø0,8 мм → № 30 → Ат':'Над поршеньком → № 30 → Ат'):l.isolated?'ВР отсечён поршеньком № 38':mech.through?'ВР → под № 38 → обходной канал → над № 38 → ниппель Ø0,8 мм → КДО и полость между поршнями':mech.toVR?'КДО и полость между поршнями → ниппель Ø0,8 мм → обходной канал → ВР':mech.bypass?'ВР → под № 38 → обходной канал → над № 38':mech.fromVR?'ВР → под поршенёк № 38':mech.hand?'Стакан → пружина → поршни':l.vr>.001?'Управляющая полость под давлением':'Команды от ВР нет',
    mech.feed?'ПМ → впуск № 18 → ТЦ и под нижний диск':mech.vent?'ТЦ → полый хвостовик № 15 → между дисками → Ат':mech.exhaust?'Выпуск открыт · потока нет':'Оба седла закрыты'];
+  if(mech.pending)paths[1]=l.step>0?'После пуска · ПМ → впуск № 18 → ТЦ':'После пуска · ТЦ → полый хвостовик № 15 → Ат';
+  const tones=['vr','tc'];
   if(l.shot&&labSeq.j===0&&labSeq.i===0)paths[1]='Пружина начинает передавать усилие поршню';
   if(l.shot&&labSeq.i===1&&labSeq.j===2)paths[1]='Хвостовик закрыл выпуск. Впуск ещё закрыт.';
   if(l.pair){
    const {flow}=kJointState(l);
-   const km=flow.apply?'ТМ → КМ → Ат':flow.recharge?'ПМ → КМ → ТМ':flow.urOut&&s.pos===2?'УР → ТМ через обратный клапан':flow.urOut?'УР → Ат':flow.urIn?'ПМ → УР':'ТМ у крана · давление установилось';
+   const km=flow.apply?'ТМ → КМ → Ат':flow.reverse?'УР → ТМ через обратный клапан':flow.recharge?'ПМ → КМ → ТМ':flow.urOut?'УР → Ат':flow.urIn?'ПМ → УР':'Через КМ нет потока в ТМ';
+   tones.unshift(flow.apply?'tm':flow.supply?'pm':flow.urOut?'ur':'off');
+   if(s.train)tones.push(flow.wagonfill?'tm':'tc');
    paths.unshift(l.scheduled?km+' · при УР 4,25 КМ перейдёт в IV':km);
    if(s.train)paths.push('Вагон № '+s.train.n+' · '+(flow.wagon?'ЗР → ВР → ТЦ':flow.wagonRelease?'ТЦ → ВР → Ат':flow.wagonfill?'ТМ → ВР → ЗР':vals.rear>.004?'ТЦ под давлением':'ТЦ отпущены'))
   }
-  const str=paths.map(t=>'<div>'+t+'</div>').join('');if(path.innerHTML!==str)path.innerHTML=str
+  const str=paths.map((t,i)=>'<div style="border-color:var(--tone-'+tones[i]+')">'+t+'</div>').join('');if(path.innerHTML!==str)path.innerHTML=str
  }
  if($('kvDiagram'))kMotion(l);else if($('kJoint'))kJointUpdate(l);
  else if($('airSketch')){
@@ -6114,10 +6153,10 @@ function help(){
  <p>Нажми на оранжевую деталь или её подпись, чтобы выполнить шаг. Гайки можно снять по одной. Кнопка в уроке снимает весь оставшийся крепёж этого шага. Нажатие на другую деталь откроет её отдельно. Для скрытых деталей используй разрез или каталог. При сборке устанавливаемый узел показан перед своим местом.</p>
  <p>Для скрытых узлов разрез может включиться автоматически. Обычный вид возвращается кнопкой «Модель». Переход к строке в списке переносит модель на этот шаг. Кнопка над моделью открывает дополнительные упражнения. На экзамене выбирай правильную деталь. Время и ошибки считаются до последнего шага.</p>
  <h3>Состав и давление в ТМ</h3><p>В «Работе крана» нажми название состава рядом с таймером. Выбери одиночный локомотив или укажи число вагонов грузового либо пассажирского поезда. Смена состава начинает пример заново. Таймер отсчитывает минуты и секунды модели с учётом выбранной скорости.</p>
- <p>У манометра ТМ показано давление у крана. Оно действует на поршень снизу. В поезде сравни три точки замера от головы до хвоста. Чем темнее синий цвет вагонов на полосе, тем выше давление. В длинном составе один значок обозначает группу вагонов.</p>
+ <p>У манометра ТМ показано давление у крана. Оно действует на поршень снизу. В поезде сравни три точки замера от головы до хвоста. Чем темнее вагон на полосе, тем выше давление в его участке ТМ. В длинном составе один значок обозначает группу вагонов.</p>
  <p>Под поездом показаны ЗР — запасные резервуары вагонов. Нажми на строку ЗР, чтобы сравнить каждый резервуар с ТМ прямо у его вагона. При чётном числе вагонов показан первый из двух центральных. У одиночного локомотива строки ЗР нет.</p>
  <p>У каждого вагона в модели свой участок ТМ и свой ЗР. Чем меньше перепад между ними, тем медленнее идёт зарядка. При торможении часть воздуха из ЗР расходуется на наполнение тормозного цилиндра. Объёмы, расход и работа воздухораспределителей приближённые. У пассажирских вагонов длиннее участок трубы и другой темп зарядки ЗР.</p>
- <h3>Последовательность</h3><p>В «Работе крана» открой «Пневмосхему» и нажми «Последовательность». Выбери одно из шести положений. Во II выбери сверхзарядку или подзарядку. В III и IV можно разобрать утечку и переход из V. Нажимай «Назад» и «Дальше» или стрелки клавиатуры. «Авто» меняет шаг каждые 10 секунд. Это время для чтения. Нажми на путь под пояснением, чтобы увидеть его отдельно и прочитать расшифровку каждого обозначения. Повторное нажатие вернёт остальные пути. Нажми «Поршень» под чертежом. На увеличенном разрезе зелёные стрелки показывают действие воздуха сверху, синие — снизу. Чем длиннее стрелка, тем сильнее давление с этой стороны. Нажми «Чертёж», чтобы снова увидеть все каналы. Кнопка «Выйти» возвращает к прежним давлениям и положению ручки.</p><h3>Работа крана</h3><p>Цветной чертёж использует обозначения двух плакатов и шести рисунков из учебника. Выноски с Ø дают диаметр отверстия в миллиметрах. Нажми на подпись для пояснения. «Подписи» переключают цветной разрез с выносками и чертёж со штриховкой. На разрезе подписаны постоянные каналы и элементы, относящиеся к выбранному положению. «Каналы» открывают поиск по обозначениям, «Плакат» — фотографии первых двух положений со спецификацией. Выбери «На фото» для анимации по снимку или «Оригинал» для просмотра без наложения.</p><p>Линия без движущихся стрелок показывает воздух под давлением, в том числе перед закрытым клапаном. Впуск в ТМ огибает хвостовик поршня. Этот небольшой участок за хвостовиком показан пунктиром. Стрелки показывают текущий поток. На снимках пометки от руки остаются на месте. Нажми на строку «Путь воздуха», чтобы проследить отдельный маршрут. Оранжевый пунктир выделяет выбранный участок без потока.</p><p>Чтобы перевести ручку, нажми римскую цифру в ряду кнопок или на шкале. По ручке и шкале можно прокручивать страницу. В режиме «По рисункам» каждое положение запускает отдельный пример. В III и IV давление в ТМ уже снижено до 4,7 кгс/см² при 5,0 в УР. Процесс замедлен в четыре раза. «Повторить» заново запускает пример. Кнопка «Утечка» отдельно имитирует потерю воздуха из магистрали вне крана. Во II показано снятие сверхзарядки с 6,0 кгс/см². Для сравнения нажми «Подзарядка · 3,5». Скорость стрелок условна. Кнопка со значком спидометра меняет скорость расчёта давления. В «Последовательности» можно переключаться между схемой, золотником, зазорами и 3D. Выбранный шаг сохраняется. Кнопка «Выйти» вернёт прежнее состояние модели.</p><p>В режиме «С переходами» поворот ручки сохраняет давления. После V в III или IV возможен краткий выпуск из ТМ через Ат₃ до выравнивания давлений. При понижении давления в ТМ в III открывается обратный клапан, а в IV поршень опускается и открывает впуск из ПМ.</p>
+ <h3>Последовательность</h3><p>В «Работе крана» открой «Пневмосхему» и нажми «Последовательность». Выбери одно из шести положений. Во II выбери сверхзарядку или подзарядку. В III и IV можно разобрать утечку и переход из V. Нажимай «Назад» и «Дальше» или стрелки клавиатуры. «Авто» меняет шаг каждые 10 секунд. Это время для чтения. Нажми на путь под пояснением, чтобы увидеть его отдельно и прочитать расшифровку каждого обозначения. Повторное нажатие вернёт остальные пути. Нажми «Поршень» под чертежом. На увеличенном разрезе фиолетовые стрелки показывают действие воздуха сверху, бирюзовые — снизу. Чем длиннее стрелка, тем сильнее давление с этой стороны. Нажми «Чертёж», чтобы снова увидеть все каналы. Кнопка «Выйти» возвращает к прежним давлениям и положению ручки.</p><h3>Работа крана</h3><p>Синим показано питание от ПМ, бирюзовым — ТМ, фиолетовым — УР и полость над поршнем. Кнопка с палитрой переключает потоки между цветным и одноцветным режимами.</p><p>Цветной чертёж использует обозначения двух плакатов и шести рисунков из учебника. Выноски с Ø дают диаметр отверстия в миллиметрах. Нажми на подпись для пояснения. «Подписи» переключают цветной разрез с выносками и чертёж со штриховкой. На разрезе подписаны постоянные каналы и элементы, относящиеся к выбранному положению. «Каналы» открывают поиск по обозначениям, «Плакат» — фотографии первых двух положений со спецификацией. Выбери «На фото» для анимации по снимку или «Оригинал» для просмотра без наложения.</p><p>Линия без движущихся стрелок показывает воздух под давлением, в том числе перед закрытым клапаном. Впуск в ТМ огибает хвостовик поршня. Этот небольшой участок за хвостовиком показан пунктиром. Стрелки показывают текущий поток. На снимках пометки от руки остаются на месте. Нажми на строку «Путь воздуха», чтобы проследить отдельный маршрут. Оранжевый пунктир выделяет выбранный участок без потока.</p><p>Чтобы перевести ручку, нажми римскую цифру в ряду кнопок или на шкале. По ручке и шкале можно прокручивать страницу. В режиме «По рисункам» каждое положение запускает отдельный пример. В III и IV давление в ТМ уже снижено до 4,7 кгс/см² при 5,0 в УР. Процесс замедлен в четыре раза. «Повторить» заново запускает пример. Кнопка «Утечка» отдельно имитирует потерю воздуха из магистрали вне крана. Во II показано снятие сверхзарядки с 6,0 кгс/см². Для сравнения нажми «Подзарядка · 3,5». Скорость стрелок условна. Кнопка со значком спидометра меняет скорость расчёта давления. В «Последовательности» можно переключаться между схемой, золотником, зазорами и 3D. Выбранный шаг сохраняется. Кнопка «Выйти» вернёт прежнее состояние модели.</p><p>В режиме «С переходами» поворот ручки сохраняет давления. После V в III или IV возможен краткий выпуск из ТМ через Ат₃ до выравнивания давлений. При понижении давления в ТМ в III открывается обратный клапан, а в IV поршень опускается и открывает впуск из ПМ.</p>
  <p>Для тренировки включи режим «С переходами». Выбери заряженную систему, включи V до снижения давления в УР, затем IV. Включи утечку и перейди в III. Проследи за УР и ТМ. Во II открой «Как работает стабилизатор» и меняй давление в С₁.</p>
  <h3>Золотник</h3><p>В «Наложении» выбери I–VI. Зелёным показана общая площадь окон рабочего пути. Выбери номер или букву, чтобы увидеть совпадающие окна и узнать, есть ли сквозной проход. В «Разрезах 3D» можно снять слой металла до оси каждого сверления.</p>
  <h3>Точность модели</h3><p>Геометрия и углы восстановлены по учебным рисункам. Расположение окон зеркала дополнительно сверено с фотографией детали. На вкладке «Зеркало» кнопка «Как на фото» меняет только ракурс. Выемки и зазоры показаны условно, некоторые отверстия увеличены. Цвет на дисках обозначает путь. На пневмосхеме подвижные стрелки показывают текущий поток. Расположение каналов на схеме развёрнуто в одну плоскость. В обычном режиме отдельно рассчитываются давления в ПМ, УР, камере над УП и ТМ. Сравни показания «Над УП» и «ТМ». При малой разнице показания выводятся до тысячных, чтобы показать причину хода поршня. Расходы, движения и длительность процессов условны. В «Последовательности» показаны учебные примеры с фиксированными значениями. Тренажёр не предназначен для расчёта торможения реального поезда.</p>
@@ -6290,6 +6329,7 @@ function loop(t){
  if(t-lastUi>80){if(page===1)live();if(quiz&&!quiz.result&&$('timer'))$('timer').textContent=secs();lastUi=t}
  if(dirty&&!view.hidden)draw3()
 }
+for(const [id,tone] of Object.entries(airCol))document.documentElement.style.setProperty('--tone-'+id,tone);
 loadStockPrefs();initHub();requestAnimationFrame(loop);
 
 
