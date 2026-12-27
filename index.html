@@ -1162,6 +1162,127 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 @media(max-width:820px){
  body.kcombine:has(#kJoint) #stage{height:min(60dvh,calc(85vw + 130px))}
 }
+
+/* Внизу остаются сами кнопки ручек. Их обработчики, фокус и состояние
+   общие с обычной компоновкой. В пошаговых уроках этих групп нет. */
+@media(max-width:820px),(max-width:1000px) and (max-height:540px){
+ :root{
+  --key-size:44px;
+  --key-gap:6px;
+  --key-pad:8px;
+  --key-inset:env(safe-area-inset-bottom,0px);
+  --key-row:calc(var(--key-size) + var(--key-gap));
+  --key-height:calc(var(--key-pad) * 2 + var(--key-size) + var(--key-inset));
+  --key-width:100%;
+ }
+ html:has(body.kcombine){--key-height:calc(var(--key-pad) * 2 + var(--key-size) + var(--key-row) + var(--key-inset))}
+ #panel [data-valve]{
+  position:fixed;right:0;bottom:0;z-index:3;
+  display:grid;grid-template-columns:clamp(38px,11vw,52px) repeat(6,minmax(0,1fr));align-items:center;
+  gap:clamp(4px,1.3vw,8px);width:var(--key-width);margin:0;
+  padding:var(--key-pad) max(clamp(7px,3vw,18px),env(safe-area-inset-right)) calc(var(--key-pad) + var(--key-inset)) max(6px,env(safe-area-inset-left));
+  background:white;box-shadow:0 -1px var(--line),0 -6px 16px #132f5610;
+ }
+ #panel [data-valve]::before{
+  content:attr(data-valve);text-align:center;letter-spacing:-.025em;font-size:.84rem;font-weight:780;color:var(--blue2)
+ }
+ #panel [data-valve="КВТ"]::before{color:#a0391f}
+ #panel #positions[data-valve]{margin:0}
+ #panel #positions[data-valve] button,#panel .kButtons[data-valve] button{
+  padding:0;min-width:0;height:var(--key-size);min-height:0;line-height:1;font-size:.95rem;font-weight:680;touch-action:manipulation
+ }
+ #panel [data-valve] button:not(.sel){color:#415574;background:#eef2f8}
+ .kcombine #panel [data-valve="КМ"]{bottom:calc(var(--key-pad) + var(--key-inset) + var(--key-row));padding-bottom:0}
+ .kcombine #panel [data-valve="КВТ"]{padding-top:var(--key-gap);box-shadow:none}
+ #panel :is(.kPanel,#airPanel):has([data-valve]){
+  padding-bottom:calc(var(--key-height) + 18px);scroll-padding-bottom:calc(var(--key-height) + 10px)
+ }
+ body:has(#panel [data-valve]) #toast{bottom:calc(var(--key-height) + 10px)}
+}
+@media(max-width:820px) and (min-height:541px){
+ html:has(#panel [data-valve]){scroll-padding-bottom:calc(var(--key-height) + 10px)}
+ .kcombine .kHandles:not(.open){display:grid;grid-template-columns:1fr 1fr;gap:0}
+ .kcombine .kHandles:not(.open) .kLever+.kLever{border:0;border-left:1px solid var(--line);padding:0 0 0 12px}
+ .kcombine .kHandles:not(.open) .row{flex-direction:column;align-items:flex-start;gap:2px}
+ .kcombine .kHandles:not(.open) h2{font-size:.875rem}
+ .kcombine .kHandles:not(.open) .row>span{font-size:.79rem}
+ body:has(#panel [data-valve]) #stage{min-height:0;max-height:calc(100dvh - var(--key-height) - 168px)}
+ body:has(#positions[data-valve]) #stage:has(#workstage.isDrawing #trainLine){min-height:min(371px,100dvh - var(--key-height) - 168px)}
+}
+@media(max-height:650px) and (max-width:1000px){
+ :root{--key-size:40px;--key-pad:6px;--key-gap:5px}
+ body:has(#positions[data-valve]) #workstage.isDrawing:not(.enlarged) #chartWrap{flex:1 1 0;min-height:90px}
+}
+@media(max-width:355px){
+ #panel [data-valve]{gap:3px;padding-inline:3px 6px}
+}
+
+/* В прокручиваемой панели свайп по самой строке тоже прокручивает текст. */
+@media(max-width:820px) and (min-height:541px),(min-width:640px) and (max-width:1000px) and (max-height:540px){
+ #panel #airPanel:has(#positions[data-valve]){
+  display:flex;flex-direction:column;padding-bottom:0;--side:17px
+ }
+ #airPanel:has([data-valve])>*{flex-shrink:0}
+ #panel #airPanel #positions[data-valve]{
+  position:sticky;order:1;right:auto;width:auto;margin:16px calc(-1 * var(--side)) 0;
+ }
+}
+
+/* В альбомной ориентации панель управления располагается рядом со схемой. */
+@media(min-width:640px) and (max-width:1000px) and (max-height:540px){
+ body:not(.menu):has(#panel [data-valve]){
+  --key-width:calc(clamp(312px,40vw,370px) + env(safe-area-inset-right));
+  display:flex;flex-direction:column;overflow:hidden;height:100dvh;
+  padding-left:env(safe-area-inset-left)
+ }
+ body:has(#panel [data-valve]) header{height:48px;min-height:48px;padding-right:max(10px,env(safe-area-inset-right))}
+ main:has(#panel [data-valve]){min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--key-width)}
+ body.kview main:has(#panel [data-valve]) #stage,
+ main:has(#panel [data-valve]) #stage{height:auto;min-height:0;position:relative}
+ #panel:has([data-valve]){min-width:0;overflow:hidden;border-left:1px solid var(--line)}
+ #panel :is(.kPanel,#airPanel):has([data-valve]){
+  overflow-y:auto;overscroll-behavior:contain;padding:10px calc(10px + env(safe-area-inset-right)) 0 10px
+ }
+ #panel [data-valve]{padding-inline:4px calc(7px + env(safe-area-inset-right));grid-template-columns:37px repeat(6,minmax(0,1fr));gap:4px}
+ #panel #airPanel:has(#positions[data-valve]){--side:10px}
+ #panel #airPanel #positions[data-valve]{margin-right:calc(-10px - env(safe-area-inset-right))}
+ #panel .kPanel:has([data-valve]){gap:10px}
+ #panel .kPanel :is(.kLever,.kHandles){display:contents}
+ #panel .kLever>*{flex-shrink:0}
+ #panel .kLever .kDial{margin-top:0}
+ #panel .kPanel .kButtons[data-valve]{
+  position:sticky;right:auto;width:auto;order:1;margin-inline:-10px calc(-10px - env(safe-area-inset-right))
+ }
+ .kcombine #panel .kPanel [data-valve="КВТ"]{margin-top:-10px}
+ body:has(#panel [data-valve]) .desktop{display:none}
+ body:has(#panel [data-valve]) nav button{padding-inline:6px;font-size:.86rem}
+ body:has(#panel [data-valve]) .kSpace{padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+ #panel .kPanel:has([data-valve])>.kRow:first-child{grid-template-columns:4fr 6fr}
+ #panel .kPanel:has([data-valve])>.kRow:first-child button{font-size:.77rem;gap:4px;padding-inline:3px}
+ #panel :is(.kPanel,#airPanel):has([data-valve]) .stockChoice{padding:9px 5px;gap:4px;font-size:.81rem}
+ body:has(#panel [data-valve]) .kMeter{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;padding:5px 2px;gap:3px}
+ body:has(#panel [data-valve]) .kMeter b{font-size:.92rem}
+ body:has(#panel [data-valve]) .kMeter span{font-size:.72rem}
+ body:has(#panel [data-valve]) .kMeter i{width:100%;height:3px}
+ body:has(#panel [data-valve]) .kCap{margin:4px 1px}
+ body:has(#panel [data-valve]) .kUnder{padding-top:5px}
+ body:has(#positions[data-valve]) #worktabs{top:5px;padding:2px;gap:1px}
+ body:has(#positions[data-valve]) #worktabs button{padding:6px;font-size:.78rem}
+ body:has(#positions[data-valve]) #worktabs button:not(#chartScale) svg{display:none}
+ body:has(#positions[data-valve]) #workstage{padding:44px 7px max(4px,env(safe-area-inset-bottom))}
+ body:has(#positions[data-valve]) #workstage .meter{padding:4px 2px;gap:2px}
+ body:has(#positions[data-valve]) #workstage .meter .row{flex-direction:row;gap:3px;justify-content:center}
+ body:has(#positions[data-valve]) #workstage .meter b{font-size:.95rem}
+ body:has(#positions[data-valve]) #workstage #gbar{margin:0}
+ body:has(#positions[data-valve]) #workstage #trainLine{--n:10.8px;margin:3px 0;padding:3px 5px}
+ body:has(#positions[data-valve]) #workstage .railPic,
+ body:has(#positions[data-valve]) #workstage #chartTip:not(:has(button)){display:none}
+ body:has(#positions[data-valve]) #workstage .paperInfo :is(.link span,.border span){display:none}
+ body:has(#positions[data-valve]) #workstage .paperInfo .border{font-size:0;gap:0}
+ body:has(#positions[data-valve]) #workstage .paperTools{gap:2px}
+ body:has(#positions[data-valve]) #workstage .paperTools button{padding:6px 3px;font-size:.71rem}
+}
+
 </style></head>
 <body>
 <header>
@@ -3526,7 +3647,7 @@ function setWork(keepCamera=false){
  <div class="seg" id="runMode" role="group" aria-label="Режим работы">
  ${btn('sample','По рисункам','По рисункам')}${btn('carry','С переходами','С переходами')}</div>
  <div id="runInfo" class="small"></div>
- <div id="positions">${labels.map((l,i)=>btn('pos'+i,paths[i][0],l)).join('')}</div>${dialHtml()}
+ <div id="positions" data-valve="КМ" role="group" aria-label="Положения КМ № 394">${labels.map((l,i)=>btn('pos'+i,paths[i][0],l)).join('')}</div>${dialHtml()}
  <div class="switches" id="switch"></div>
  ${worktab===0?'':'<div>'+meterHtml(true)+'<small>Давление, кгс/см²</small></div>'}
  <div id="description"></div>
@@ -5860,7 +5981,7 @@ function kLever(k){
  const a=k?labAngles:angles;
  const head=k?'КВТ':'КМ',type=k?'H':'M',col=k?'#af4325':'#205bce',pt=(r,u)=>[125-r*Math.cos(u*D),27+r*Math.sin(u*D)];
  return `<section class="kLever"><div class="row"><h2>${head} ${k?'№ 254':'№ 394'}</h2><span id="klab${type}"></span></div>
- <div class="kButtons">${labels.map((n,i)=>kBtn(type+i,head+' · '+n,n,'','id="kb'+type+i+'"')).join('')}</div>
+ <div class="kButtons" data-valve="${head}" role="group" aria-label="Положения ${head} № ${k?254:394}">${labels.map((n,i)=>kBtn(type+i,head+' · '+n,n,'','id="kb'+type+i+'"')).join('')}</div>
  <svg class="kDial" data-dial="${type}" viewBox="0 0 250 141" role="group" aria-label="Положение ${head}. Нажми на римскую цифру"><path d="M${pt(90,a[0])} A90 90 0 ${k?1:0} 0 ${pt(90,a[5])}" stroke="#dce4ef" stroke-width="10" stroke-linecap="round" fill="none"/>
  ${Array.from({length:Math.floor((a[5]-a[0])/3)},(_,i)=>`<path stroke="#92a5bd" d="M${pt(72,a[0]+3*i)} L${pt(76,a[0]+3*i)}"/>`).join('')}
  ${a.map((u,i)=>{const r=k?(i===0?115:94):[94,94,90,106,94,94][i], [x,y]=pt(r,u);return `<g id="kd${type}${i}" class="dialMark" role="button" tabindex="0" aria-label="${head} · ${labels[i]}" data-act="lab-${type}${i}" transform="translate(${x} ${k&&i===0?12:y})"><circle r="11.5" fill="#ecf1f7"/><text fill="#324765" text-anchor="middle" y="4" font-size="12" font-weight="730">${labels[i]}</text></g>`}).join('')}
