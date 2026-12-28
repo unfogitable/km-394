@@ -1467,6 +1467,86 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
  body.trOpen #stage:has(#trScreen){height:max(230px,100dvh - var(--key-height));min-height:0}
 }
 
+
+/* Полноэкранный разрез. Область жестов отделена от ряда положений КМ. */
+#worktabs #chartScale.kmExpand,.kUnder .kmExpand{
+ background:#e9f1ff;color:#1654c8;border-radius:8px;min-width:36px;min-height:34px
+}
+#worktabs #chartScale.kmExpand:hover,.kUnder .kmExpand:hover{background:#dbe8ff}
+html.kmViewing,html.kmViewing body{overflow:hidden;overscroll-behavior:none}
+#kmScope{
+ position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
+ max-width:none;max-height:none;box-sizing:border-box;margin:0;
+ background:#fffefa;box-shadow:none;border:0;border-radius:0;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+ overscroll-behavior:contain;overflow:hidden;user-select:none;-webkit-user-select:none;
+ --tool:42px;--key:46px;--bg:#fffefa
+}
+#kmScope::backdrop{background:#fffefa}
+#kmScope[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+#kmViewport{
+ display:flex;align-items:center;justify-content:center;position:relative;
+ min-width:0;min-height:0;overflow:hidden;touch-action:none;overscroll-behavior:none;
+ -webkit-touch-callout:none;outline:0
+}
+#kmViewport.movable{cursor:grab}
+#kmViewport.movable:active{cursor:grabbing}
+#kmViewport #chartWrap{
+ display:flex;flex:none;align-items:center;justify-content:center;width:100%;height:100%;
+ margin:0;padding:0;min-width:0;min-height:0;max-width:none;max-height:none;
+ border-radius:0;border:none;box-shadow:none;background:var(--bg);overflow:hidden
+}
+#kmViewport #chartWrap #airSketch{
+ flex:none;display:block;max-height:none;max-width:none;height:100%;width:100%;
+ overflow:hidden;touch-action:none
+}
+#kmScope button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#kmScope .kmTools,#kmScope .kmScale{
+ display:flex;align-items:center;justify-content:space-between;gap:6px
+}
+#kmScope .kmTools{padding:7px 10px 0}
+#kmScope .kmScale,#kmScope [data-act="km-exit"],#kmScope #kmResume{
+ background:white;border:1px solid #d5dfec;box-shadow:0 2px 6px #24425c0b;border-radius:13px;
+ color:#284269
+}
+#kmScope .kmScale{gap:0;overflow:hidden}
+#kmScope .kmTools button{
+ width:var(--tool);height:var(--tool);padding:0;flex-shrink:0;outline-offset:-3px
+}
+#kmScope .kmTools button:hover:not(:disabled){background:var(--pale);color:var(--blue2)}
+#kmScope #kmResume{margin-left:auto;width:auto;font-weight:650;font-size:.81rem;padding:0 12px;color:var(--blue2)}
+#kmKeys{
+ grid-column:1/-1;background:white;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+ box-shadow:0 -4px 14px #25395708
+}
+#kmKeys :is(#positions,.kButtons){
+ display:grid;grid-template-columns:34px repeat(6,minmax(0,1fr));align-items:center;gap:clamp(4px,1.3vw,9px);
+ width:min(100%,660px);margin:0 auto;padding:0
+}
+#kmKeys :is(#positions,.kButtons)::before{
+ content:"КМ";text-align:center;font-size:.86rem;font-weight:780;letter-spacing:-.03em;color:var(--blue2)
+}
+#kmKeys :is(#positions,.kButtons) button{
+ color:#415574;background:#eef2f8;height:var(--key);padding:0;margin:0;
+ min-height:0;min-width:0;font-size:1rem;font-weight:685;line-height:1;border-radius:10px
+}
+#kmKeys :is(#positions,.kButtons) button.sel{color:white;background:var(--blue)}
+#kmKeys :is(#positions,.kButtons) button:not(.sel):hover{background:#e2ebfc;color:#174eba}
+@media (max-width:355px){
+ #kmKeys{padding-inline:6px}
+ #kmKeys :is(#positions,.kButtons){grid-template-columns:30px repeat(6,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:620px){
+ #kmScope[open]{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) auto;--key:41px;--tool:39px}
+ #kmScope .kmTools{grid-column:2;grid-row:1;flex-direction:column-reverse;gap:3px;padding:5px 5px 5px 0}
+ #kmScope .kmScale{flex-direction:column-reverse}
+ #kmScope #kmResume{margin:0;padding:0 4px;max-width:44px;font-size:.73rem}
+ #kmViewport{grid-column:1;grid-row:1}
+ #kmKeys{padding-block:5px calc(5px + env(safe-area-inset-bottom,0px))}
+}
+@media (orientation:landscape) and (max-height:315px){
+ #kmScope[open]{--tool:33px;--key:38px}
+}
 </style></head>
 <body>
 <header>
@@ -2995,6 +3075,7 @@ function pickPath(j){
  updateDrawing(sim)
 }
 function updateDrawing(s){
+ if(kmLens.open)kmLens.refresh();
  const svg=$('airSketch');if(!svg)return;
  const state=s.flows||flowState(s),book=usePlate(),keys=selectedNetworks(s.pos);
  const focus=guide?.focus>=0?routeKeys(currentStep().routes[guide.focus][1]):focusRoute<0?null:(residualFlow(s)?'main under discharge':activeRoutes[s.pos][focusRoute])?.split(' ');
@@ -3066,7 +3147,7 @@ function airSelection(id){
  chartDetail=id;
  const tip=$('chartTip');tip.innerHTML=hintAir();
  let frame=$('workstage'),small=frame.clientWidth<650,mo=matchMedia('(max-width:820px)').matches;
- if(guide||small||mo||chartZoom){
+ if(guide||small||mo||chartZoom||kmLens.open){
   openDialog(schemNames[id],'<p>'+(details[id]||portNotes[id])+'</p>'+jumpDimension(id)+(detailParts[id]?'<div class="actions">'+btn('airpart','Посмотреть в 3D',ic('Box',18)+'Посмотреть в 3D','class="primary"')+'</div>':''));
  }else if(tip.getBoundingClientRect().bottom>frame.getBoundingClientRect().bottom)tip.scrollIntoView({block:'nearest'})
 }
@@ -3839,7 +3920,9 @@ function setWork(keepCamera=false){
  <div id="description"></div>
  </div>`;
  $('worktabs').hidden=false;$('worktabs').innerHTML=[['Пневмосхема',ic('Waypoints',17)],['Золотник',ic('Disc3',17)],['Зазоры',ic('Ruler',17)],['3D',ic('Box',17)]].map(([a,b],i)=>btn('wt'+i,a,b+a,'class="'+(i===worktab?'sel':'')+'"')).join('');
- if(worktab!==3)$('worktabs').insertAdjacentHTML('beforeend',btn('chartzoom','Увеличить или уменьшить схему',chartZoom?ic('ZoomOut',18):ic('ZoomIn',18),'id="chartScale" class="'+(chartZoom?'sel':'')+'"'));
+ if(worktab!==3)$('worktabs').insertAdjacentHTML('beforeend',worktab===0?
+  btn('chartzoom','Развернуть схему КМ на весь экран',ic('ZoomIn',19),'id="chartScale" class="kmExpand" aria-haspopup="dialog"'):
+  btn('chartzoom','Увеличить или уменьшить схему',chartZoom?ic('ZoomOut',18):ic('ZoomIn',18),'id="chartScale" class="'+(chartZoom?'sel':'')+'"'));
  $('stage').classList.toggle('details',[1,2].includes(worktab));
  $('view').hidden=worktab!==3;$('workstage').hidden=worktab===3;
  $('workstage').classList.toggle('isDrawing',worktab===0);
@@ -6201,7 +6284,7 @@ function labCanvas(){
  $('kstage').innerHTML=`<div class="kSpace">${kMeter(l)}<div class="kCap"><span>кгс/см²</span>${mode===2?'<span id="status254"></span>':''}<span id="klTitle"></span></div>
  <div class="kFrame${labZoom?' big':''}"><div class="kPaper" id="${mode===1?'chartWrap':'lkSheet'}">${mode===1?airDrawing(l.s.pos):mode===2?kSection(kLens==='handle'&&!labSeq):kJoint(l)}</div></div>
  <div class="kUnder">${mode===2?(kLens?kBtn('whole','Весь кран',ic('ChevronLeft',15)+'Весь кран','border'):kBtn('labels','Подписи',ic('Tags',17)+'Подписи',l.labels?'lite':'border')):mode===0?kBtn('trains','Давление по вагонам',ic('ChartNoAxesColumn',16)+'По вагонам','border'):kBtn('legend','Обозначения',ic('Info',16)+'Каналы','border')}
- ${mode===2?'<div class="kQuick">'+kBtn('handle','Ручка и нажимной стакан','Ручка',kLens==='handle'?'lite':'border','aria-pressed="'+(kLens==='handle')+'"')+kBtn('pilot','Канал КДО и ниппель','КДО',kLens==='pilot'?'lite':'border','aria-pressed="'+(kLens==='pilot')+'"')+kBtn('valve','Клапан и полый хвостовик','Клапан',kLens==='valve'?'lite':'border','aria-pressed="'+(kLens==='valve')+'"')+'</div>':'<span id="status254"></span>'}${mode===0&&l.s.train?'<span class="kExtra"><b id="kjTail"></b><b id="kjRear"></b></span>':''}${kBtn('zoom','Масштаб',labZoom?ic('ZoomOut',19):ic('ZoomIn',19),'border')}</div></div>`;
+ ${mode===2?'<div class="kQuick">'+kBtn('handle','Ручка и нажимной стакан','Ручка',kLens==='handle'?'lite':'border','aria-pressed="'+(kLens==='handle')+'"')+kBtn('pilot','Канал КДО и ниппель','КДО',kLens==='pilot'?'lite':'border','aria-pressed="'+(kLens==='pilot')+'"')+kBtn('valve','Клапан и полый хвостовик','Клапан',kLens==='valve'?'lite':'border','aria-pressed="'+(kLens==='valve')+'"')+'</div>':'<span id="status254"></span>'}${mode===0&&l.s.train?'<span class="kExtra"><b id="kjTail"></b><b id="kjRear"></b></span>':''}${mode===1?kBtn('zoom','Развернуть схему КМ на весь экран',ic('ZoomIn',19),'border kmExpand','aria-haspopup="dialog"'):kBtn('zoom','Масштаб',labZoom?ic('ZoomOut',19):ic('ZoomIn',19),'border')}</div></div>`;
  document.body.classList.toggle('kDetail',!!kLens&&mode===2);
  if(mode===2){
   if(kLens){
@@ -6982,6 +7065,223 @@ const historyView=(()=>{
 })();
 
 
+// На весь экран переносим действующий чертёж и ряд I–VI. У схемы остаётся
+// один экземпляр, поэтому показания, история и анимация продолжают работать.
+const kmLens=(()=>{
+ let lens=null;
+ const maxZoom=6;
+ const limits=(p,f)=>clamp(p,f/2,1-f/2);
+ function draw(){
+  const q=lens;
+  if(!q||!q.svg||!q.w||!q.h)return;
+  const [x,y,w,h]=q.base;
+  const sw=q.span,sh=sw*h/w;
+  const fx=Math.min(1,q.w/sw),fy=Math.min(1,q.h/sh);
+  q.x=limits(q.x,fx);q.y=limits(q.y,fy);
+  // Масштаб в координатах SVG сохраняет резкость текста и стрелок.
+  q.svg.style.width=Math.min(q.w,sw)+'px';
+  q.svg.style.height=Math.min(q.h,sh)+'px';
+  q.svg.setAttribute('viewBox',[x+w*(q.x-fx/2),y+h*(q.y-fy/2),w*fx,h*fy].join(' '));
+  q.pad.classList.toggle('movable',fx<1||fy<1);
+  q.minus.disabled=sw<=q.fit+.01;
+  q.plus.disabled=sw>=q.fit*maxZoom-.01;
+  if(!q.minus.disabled)q.detail=null;
+  const title=q.minus.disabled?'Вернуть крупный план':'Показать схему целиком';
+  q.fitButton.title=title;q.fitButton.setAttribute('aria-label',title)
+ }
+ function layout(){
+  const q=lens;
+  if(!q||!q.svg)return;
+  const wasFit=q.span&&Math.abs(q.fit-q.span)<.01;
+  q.w=q.pad.clientWidth;q.h=q.pad.clientHeight;
+  if(!q.w||!q.h)return;
+  const ratio=q.base[2]/q.base[3];
+  q.fit=Math.min(q.w,q.h*ratio);
+  // При повороте телефона сохраняем размер выбранного участка, а в режиме
+  // общего вида заново вписываем весь рисунок в доступное пространство.
+  q.initial=clamp(Math.min(1250,Math.max(900,q.h*ratio*.95)),q.fit,4*q.fit);
+  q.span=wasFit?q.fit:clamp(q.span||q.initial,q.fit,maxZoom*q.fit);
+  draw()
+ }
+
+ function moveNode(node,slot){
+  const home=document.createComment('КМ');
+  node.replaceWith(home);slot.replaceChildren(node);
+  return home
+ }
+ function refresh(){
+  const q=lens;
+  // При смене положения в КМ заменяется рисунок, в «Последовательности»
+  // ещё и панель, а в совместном режиме меняется только сам SVG.
+  if(!q.rowHome?.isConnected){
+   const row=document.querySelector('#panel #positions, #panel [data-valve="КМ"]');
+   if(!row)return;
+   q.rowHome=moveNode(row,q.row)
+  }
+  if(!q.drawingHome?.isConnected){
+   const wrap=document.querySelector('#workstage #chartWrap, #kstage #chartWrap');
+   if(!wrap)return;
+   q.drawingHome=moveNode(wrap,q.pad)
+  }
+  const svg=$('airSketch');
+  if(svg&&svg!==q.svg){
+   q.svg=svg;
+   q.original=svg.getAttribute('viewBox');
+   q.base=q.original.trim().split(/\s+/).map(Number);
+   layout()
+  }
+  const state=historyView.reading()?'past':!guide&&(page===6?lab:sim).pause?'paused':'';
+  if(q.state!==state){
+   q.state=state;
+   q.resume.hidden=!state;
+   q.resume.textContent=state==='past'?'В конец':'Пуск';
+   q.resume.title=state==='past'?'К последнему кадру записи':'Продолжить расчёт';
+   q.resume.dataset.act=state==='past'?'trace-end':'trace-play'
+  }
+ }
+ function close(){
+  const q=lens;
+  if(!q)return;
+  lens=null;
+  q.size.disconnect();q.contacts.clear();
+  if(q.svg){
+   q.svg.setAttribute('viewBox',q.original);
+   q.svg.style.removeProperty('width');q.svg.style.removeProperty('height')
+  }
+  if(q.drawingHome?.isConnected)q.drawingHome.replaceWith(q.pad.firstElementChild);
+  if(q.rowHome?.isConnected)q.rowHome.replaceWith(q.row.firstElementChild);
+  q.dialog.close();q.dialog.remove();
+  document.documentElement.classList.remove('kmViewing');
+  for(const [el,x,y] of q.scroll)if(el.isConnected){el.scrollLeft=x;el.scrollTop=y}
+  document.querySelector('.kmExpand')?.focus({preventScroll:true})
+ }
+
+ // Абсолютная точка схемы под центром жеста не смещается при увеличении.
+ function place(scale,fromX,fromY,toX=fromX,toY=fromY){
+  const q=lens,box=q.pad.getBoundingClientRect();
+  const next=clamp(q.span*scale,q.fit,maxZoom*q.fit);
+  const midX=box.left+q.w/2,midY=box.top+q.h/2;
+  q.x+=(fromX-midX)/q.span-(toX-midX)/next;
+  q.y+=((fromY-midY)/q.span-(toY-midY)/next)*q.base[2]/q.base[3];
+  q.span=next;draw()
+ }
+ function distance(contacts){
+  const [a,b]=contacts.values();
+  if(!b)return [a.x,a.y,1];
+  return [(a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))]
+ }
+ function gesture(q){
+  const pad=q.pad,pts=q.contacts;
+  const capture=id=>{if(!pad.hasPointerCapture(id))pad.setPointerCapture(id)};
+  pad.onpointerdown=e=>{
+   if(e.button!==0||pts.size>=2)return;
+   if(!pts.size)q.moved=false;
+   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pts.size===2){
+    q.moved=true;
+    for(const id of pts.keys())capture(id)
+   }
+  };
+  pad.onpointermove=e=>{
+   const p=pts.get(e.pointerId);
+   if(!p||lens!==q)return;
+   if(!q.moved){
+    if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<5)return;
+    q.moved=true;capture(e.pointerId)
+   }
+   const [x,y,r]=distance(pts);
+   p.x=e.clientX;p.y=e.clientY;
+   const [a,b,t]=distance(pts);
+   place(t/r,x,y,a,b)
+  };
+  // Короткое движение может закончиться над нижней панелью до захвата.
+  q.dialog.onpointerup=q.dialog.onpointercancel=e=>pts.delete(e.pointerId);
+  pad.onlostpointercapture=e=>{if(e.target===pad)pts.delete(e.pointerId)};
+  // Перетаскивание поверх выноски не должно открывать справку.
+  pad.addEventListener('click',e=>{
+   if(q.moved&&e.detail){e.preventDefault();e.stopPropagation()}
+  },true);
+  pad.addEventListener('wheel',e=>{
+   if(!e.deltaY||lens!==q)return;
+   e.preventDefault();
+   const delta=e.deltaMode?e.deltaY*18:e.deltaY;
+   place(Math.exp(-clamp(delta,-200,200)*.002),e.clientX,e.clientY)
+  },{passive:false})
+ }
+ function adjust(type){
+  const q=lens;
+  if(type==='fit'){
+   if(q.span>q.fit+.01){
+    q.detail={x:q.x,y:q.y,span:q.span};
+    q.span=q.fit
+   }else if(q.detail&&q.detail.span>q.fit+.01){
+    q.x=q.detail.x;q.y=q.detail.y;
+    q.span=clamp(q.detail.span,q.fit,maxZoom*q.fit)
+   }else q.span=Math.max(q.initial,q.fit*1.45)
+  }else q.span=clamp(q.span*(type==='in'?1.3:1/1.3),q.fit,q.fit*maxZoom);
+  draw()
+ }
+ function show(){
+  if(lens||!$('airSketch'))return;
+  const dlg=document.createElement('dialog');
+  dlg.id='kmScope';dlg.setAttribute('aria-label','Пневмосхема КМ № 394');
+  dlg.innerHTML=`<div class="kmTools">
+    <div class="kmScale">
+     ${btn('km-minus','Уменьшить',ic('Minus',19))}
+     ${btn('km-fit','Показать схему целиком',ic('Scan',19))}
+     ${btn('km-plus','Увеличить',ic('Plus',19))}
+    </div>
+    <button id="kmResume" type="button" hidden></button>
+    ${btn('km-exit','Закрыть увеличенную схему',ic('X',21),'autofocus')}
+   </div>
+   <div id="kmViewport"></div>
+   <div id="kmKeys"></div>`;
+  document.body.append(dlg);
+  const q=lens={dialog:dlg,pad:$('kmViewport'),row:$('kmKeys'),resume:$('kmResume'),
+   plus:dlg.querySelector('[data-act="km-plus"]'),minus:dlg.querySelector('[data-act="km-minus"]'),
+   fitButton:dlg.querySelector('[data-act="km-fit"]'),x:.5,y:.5,span:0,
+   scroll:[document.scrollingElement,$('workstage'),$('panel').firstElementChild].filter(Boolean).map(el=>[el,el.scrollLeft,el.scrollTop]),
+   size:new ResizeObserver(layout),contacts:new Map()};
+  document.documentElement.classList.add('kmViewing');
+  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
+  dlg.addEventListener('close',()=>{if(lens===q)close()});
+  gesture(q);refresh();dlg.showModal();layout();q.size.observe(q.pad)
+ }
+ function handle(a){
+  if((a==='chartzoom'&&page===1&&worktab===0)||(a==='lab-zoom'&&page===6&&lab.view===1)){
+   show();return true
+  }
+  if(!lens)return false;
+  if(a==='km-exit'){close();return true}
+  if(a==='km-plus'||a==='km-minus'||a==='km-fit'){
+   adjust(a==='km-plus'?'in':a==='km-minus'?'out':'fit');return true
+  }
+  if(/^(?:pos|lab-M)[0-5]$/.test(a)){
+   if(lens.contacts.size)return true;
+   if(historyView.reading()){
+    openDialog('Просмотр записи','<p>Для смены положения КМ нажми «В конец». Пока открыт прошлый кадр, положение ручки берётся из записи.</p>');
+    return true
+   }
+  }
+  if(a==='airpart'||a==='gapDetail'||a.startsWith('locate-'))close();
+  return false
+ }
+ function key(e){
+  if(!lens)return false;
+  if(e.key==='Escape')close();
+  else if(['+','=','-','0'].includes(e.key))adjust(e.key==='-'?'out':e.key==='0'?'fit':'in');
+  else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+   lens.x+=({'ArrowLeft':-1,'ArrowRight':1}[e.key]||0)*70/lens.span;
+   lens.y+=({'ArrowUp':-1,'ArrowDown':1}[e.key]||0)*70/lens.span*lens.base[2]/lens.base[3];
+   draw()
+  }else return false;
+  e.preventDefault();return true
+ }
+ window.addEventListener('hashchange',close);
+ window.addEventListener('blur',()=>lens?.contacts.clear());
+ return {get open(){return !!lens},handle,key,refresh}
+})();
+
 
 function help(){
  openDialog('Как пользоваться',`<p>Здесь показан кран № 394 с шестью положениями ручки.</p>
@@ -7013,7 +7313,7 @@ function help(){
 function switchPage(j){if(j!==1)guideExit();if(matchMedia('(max-width:820px)').matches)window.scrollTo(0,0);if(j===2){openStand();return}restoreStage();quiz=null;focusParts=null;anim=null;hot='';page=j;viewMode='solid';if(j){hdr();setWork()}else learn()}
 function action(a){
  if(!a)return;
- if(historyView.action(a))return;
+ if(kmLens.handle(a)||historyView.action(a))return;
  try{dispatchAction(a)}finally{historyView.sync()}
 }
 function dispatchAction(a){
@@ -7147,6 +7447,7 @@ document.onfullscreenchange=hdr;
 document.addEventListener('keydown',e=>{
  blockedDetent=null;
  if(modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(kmLens.key(e))return;
  if(e.key==='Escape'&&historyView.close()){e.preventDefault();return}
  if(e.target.matches('.dialMark')&&['Enter',' '].includes(e.key)){
   e.preventDefault();if(!e.repeat)action(e.target.dataset.act);return
