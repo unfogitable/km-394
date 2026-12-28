@@ -1218,7 +1218,7 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 }
 
 /* В прокручиваемой панели свайп по самой строке тоже прокручивает текст. */
-@media(max-width:820px) and (min-height:541px),(min-width:640px) and (max-width:1000px) and (max-height:540px){
+@media(max-width:820px) and (min-height:541px),(min-width:560px) and (max-width:1000px) and (max-height:540px){
  #panel #airPanel:has(#positions[data-valve]){
   display:flex;flex-direction:column;padding-bottom:0;--side:17px
  }
@@ -1229,7 +1229,7 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 }
 
 /* В альбомной ориентации панель управления располагается рядом со схемой. */
-@media(min-width:640px) and (max-width:1000px) and (max-height:540px){
+@media(min-width:560px) and (max-width:1000px) and (max-height:540px){
  body:not(.menu):has(#panel [data-valve]){
   --key-width:calc(clamp(312px,40vw,370px) + env(safe-area-inset-right));
   display:flex;flex-direction:column;overflow:hidden;height:100dvh;
@@ -1336,7 +1336,7 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
 #trScreen h2,#trScreen h3{margin:0;line-height:1.22;font-weight:760;letter-spacing:-.035em}
 #trScreen h2{flex:1;font-size:21px}
 #trScreen h3{font-size:16px}
-#trScreen h2 span{font-size:13px;color:#596e87;letter-spacing:-.005em;font-weight:560;margin-left:4px}
+#trScreen h2 span{font-size:13px;color:#596e87;letter-spacing:-.005em;font-weight:560;margin-left:4px;white-space:nowrap}
 #trLive,#trFront{font-size:13px;color:#4a627e;font-weight:630;display:flex;align-items:center;gap:6px}
 #trLive:before{content:"";height:7px;width:7px;border-radius:50%;background:#11926a}
 .trPaused #trLive:before{background:#c57722}
@@ -1458,12 +1458,12 @@ body.menu{background:radial-gradient(ellipse at 38% 38%,#fff 0%,#f6f9fd 55%,#eef
  }
  #airPanel>#trBar{margin-bottom:9px}
 }
-@media(min-width:640px) and (max-width:1000px) and (max-height:540px){
+@media(min-width:560px) and (max-width:1000px) and (max-height:540px){
  #panel .kPanel:has([data-valve])>#trBar+.kRow{grid-template-columns:4fr 6fr}
  #panel .kPanel:has([data-valve])>#trBar+.kRow button{font-size:.77rem;gap:4px;padding-inline:3px}
  #trScreen>#trBar{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 }
-@media(max-width:639px) and (max-height:540px){
+@media(max-width:559px) and (max-height:540px){
  body.trOpen #stage:has(#trScreen){height:max(230px,100dvh - var(--key-height));min-height:0}
 }
 
@@ -1729,6 +1729,11 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
 #panel .dsPanel .kButtons button,#panel .dsPanel #positions button{min-height:42px;font-size:.95rem;font-weight:655}
 .dsPanel .kButtons,.dsPanel #positions{gap:6px}
 .dsPanel .clock{display:none}
+.dsBody>.link{margin-inline:0;justify-self:start}
+@container(max-width:316px){
+ .dsPanel #trBar #trSteps button{padding-inline:4px;min-width:34px}
+ .dsPanel #trBar #trEnd svg{display:none}
+}
 #airPanel .dsGroups{margin-top:18px}
 .dsGroups>details{border-bottom:1px solid var(--dsLine)}
 .dsGroups>details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;min-height:56px;font-size:.89rem;line-height:1.3;color:var(--dsInk);padding:10px 1px}
@@ -1832,13 +1837,13 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
  .dsPanel #trBar #trToggle{padding-inline:4px}
  .dsPanel #trBar button{padding-inline:4px}
 }
-@media(max-width:365px),(min-width:640px) and (max-width:1000px) and (max-height:540px){
+@media(max-width:365px),(min-width:560px) and (max-width:1000px) and (max-height:540px){
  .dsGroups>details>summary{font-size:.815rem;gap:5px}
  .dsGroups>details:not(.dsAbout)>summary>span{font-size:.685rem}
  #workstage .dsPaper button{padding:6px;font-size:.72rem}
  #workstage .dsPaper button:first-child svg:first-child{display:none}
 }
-@media(min-width:640px) and (max-width:1000px) and (max-height:540px){
+@media(min-width:560px) and (max-width:1000px) and (max-height:540px){
  .dsIntro #panel .kPanel [data-valve="КМ"]{margin-top:auto}
  #panel #airPanel.dsPanel #positions[data-valve]{margin-top:auto}
 }
@@ -1915,7 +1920,7 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
 @media(max-width:350px){
  .dsScene .dsComposition,.dsIntro .dsComposition{font-size:.665rem}
 }
-@media (min-width:640px) and (max-width:1000px) and (max-height:540px){
+@media (min-width:560px) and (max-width:1000px) and (max-height:540px){
  .dsIntro #panel #trBar{order:0}
  .dsIntro #panel .kPanel .kButtons[data-valve="КМ"]{order:2}
 }
@@ -1932,11 +1937,11 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
 .dsIntro #panel #trBar #dsRate{display:none}
 .dsIntro #panel [data-valve] button.dsTarget{background:#215bd9;color:white;box-shadow:0 0 0 3px #cddfff}
 .dsIntro #panel [data-valve] button.sel:disabled{background:#e5efff;color:#285288;box-shadow:inset 0 0 0 1px #93b4ee;opacity:1}
-@media(max-width:820px) and (min-height:541px),(max-width:640px){
+@media(max-width:820px) and (min-height:541px),(max-width:559px){
  .air #workstage.isDrawing #trainLine:not(.dsShow){display:none}
  #workstage #dsRail{display:inline-flex}
  #workstage #dsRail[aria-expanded=true]{background:#e5efff;color:#1c54ad}
- body.air:not(.trOpen):has(#positions[data-valve]) #stage:has(#workstage.isDrawing:not(:has(.dsShow))){height:min(49dvh,calc(54vw + 172px));min-height:0}
+ body.air:not(.trOpen):has(#positions[data-valve]) #stage:has(#workstage.isDrawing):not(:has(#workstage.isDrawing .dsShow)){height:min(49dvh,calc(54vw + 172px));min-height:0}
  body.air:not(.trOpen):has(#positions[data-valve]) #stage:has(#workstage.isDrawing .dsShow){height:min(57dvh,calc(54vw + 245px))}
  .kcombine .kUnder:has([data-act=desk-map]) #status254{display:none}
  .dsIntro #panel .kPanel .dsLesson{padding:0 4px}
@@ -1968,11 +1973,11 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
   height:56dvh;max-height:calc(100dvh - var(--key-height) - 138px)
  }
 }
-@media(max-width:820px) and (max-height:540px) and (max-width:639px){
+@media(max-width:820px) and (max-height:540px) and (max-width:559px){
  .dsScene .dsCars{min-height:58px}
  body.kcombine:not(.trOpen):has(.dsScene) #stage{height:310px;position:relative}
 }
-@media(min-width:640px) and (max-width:1000px) and (max-height:352px){
+@media(min-width:560px) and (max-width:1000px) and (max-height:352px){
  body.kcombine:not(.dsIntro) .dsScene .kCap{display:none}
  .dsScene .kMeters{margin-bottom:4px}
  .dsScene .dsGauge{padding-block:3px}
@@ -1996,6 +2001,26 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
  .dsHome{padding-block:18px}
 }
 
+
+/* Небольшие телефоны в альбомной ориентации. Подсказка остаётся рядом с поездом. */
+@media(min-width:560px) and (max-width:639px) and (max-height:540px){
+ body:not(.menu):has(#panel [data-valve]){--key-width:calc(300px + env(safe-area-inset-right))}
+ body:has(#panel [data-valve]) .kMeter{flex-direction:column;gap:2px}
+ body:has(#panel [data-valve]) .kCap{font-size:.68rem}
+ body:has(#panel [data-valve]) .kUnder{gap:3px}
+ .kUnder>button{padding-inline:6px;gap:3px;font-size:.73rem}
+ .kcombine .kUnder:has([data-act=desk-map]) #status254{display:none}
+ body:has(#positions[data-valve]) #worktabs button{padding:7px 3px;font-size:.71rem}
+ body:has(#positions[data-valve]) #workstage .meter .row{flex-direction:column;gap:1px;font-size:.69rem}
+ body:has(#positions[data-valve]) #workstage .meter b{font-size:.87rem}
+ .air #workstage.isDrawing #trainLine:not(.dsShow){display:none}
+ #workstage #dsRail{display:inline-flex}
+ #workstage #dsRail[aria-expanded=true]{background:#e5efff;color:#1c54ad}
+ #workstage .dsPaper button svg:first-child{display:none}
+ #workstage .dsPaper #chartScale{gap:0}
+ #trScreen #trEnd svg{display:none}
+ #trScreen #trSteps button{padding-inline:4px}
+}
 </style></head>
 <body>
 <header>
@@ -3566,10 +3591,12 @@ function updateDrawing(s){
   if(nearPiston)setPressureLabels(s);
   if($('stabPin')){
    const lift=s.stab?3+3*(s.stabLift??.6):0;
-   $('stabPin').setAttribute('transform','translate(0 '+(-lift)+')');
-   $('stabSpring').setAttribute('transform','scale(1 '+(1+lift/30)+')')
+   const pin='translate(0 '+(-lift)+')',spring='scale(1 '+(1+lift/30)+')';
+   if($('stabPin').getAttribute('transform')!==pin)$('stabPin').setAttribute('transform',pin);
+   if($('stabSpring').getAttribute('transform')!==spring)$('stabSpring').setAttribute('transform',spring)
   }
-  $('fillUR')?.setAttribute('y',482-s.ur*17);
+  const fill=$('fillUR'),y=String(482-s.ur*17);
+  if(fill&&fill.getAttribute('y')!==y)fill.setAttribute('y',y);
   const density=x=>x>0?Math.min(.96,.12+.84*(x/8)**.72):0;
   $('fillUP').style.opacity=density(s.over??s.ur);$('fillTM').style.opacity=density(s.tm);
  }
@@ -4309,8 +4336,17 @@ function example(i,charge=false){
  if(lapPosition(i))sim.initial="lap";
  if(i===3)sim.dir=-1; // В примере с готовой утечкой клапан уже открыт.
 }
-function replay(charge=false){
- example(sim.pos,charge);sim.pause=false;refreshPosition(true)
+function replay(charge){
+ // Явный выбор примера меняет исходное давление. Обычный повтор
+ // сохраняет выбор, пока пользователь не перевёл ручку в другую позицию.
+ if(charge===undefined&&typeof sim.initial==='number'){
+  const pressure=sim.initial;
+  resetAir(sim,pressure);sim.initial=pressure
+ }else{
+  example(sim.pos,charge);
+  if(sim.pos===1)sim.initial=sim.beginUR
+ }
+ sim.pause=false;refreshPosition(true)
 }
 function changeRunMode(carry){
  if(sim.carry===carry)return;
@@ -4371,7 +4407,7 @@ function updateDial(){
 }
 function controls(){
  $('switch').innerHTML=btn('leak','Утечка из ТМ',ic('Wind',16)+'Утечка из ТМ','class="border '+(sim.leak?'sel':'')+'" aria-pressed="'+sim.leak+'"');
- document.body.classList.toggle('paused',sim.pause);
+ document.body.classList.toggle('paused',historyView.forDisplay(sim).pause);
  for(const b of $('runMode').children){
   const on=(b.dataset.act==='carry')===sim.carry;
   b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))
@@ -4446,13 +4482,18 @@ function live(){
   if(worktab===0)updateDrawing(state);else updateMechanism(state);
   return
  }
- let s=sim,i=s.pos;
+ let s=historyView.forDisplay(sim),i=s.pos;
  updateTrain(s);
  if(lapPosition(i)&&$('description')?.dataset.residual!==String(residualFlow(s))){
   focusRoute=-1;describe();
   if($('chartTip'))$('chartTip').innerHTML=hintAir()
  }
- for(let k of ['pm','tm','ur','over']){let a=$('num'+k);if(a){a.textContent=displayAir(s,k);$('bar'+k).style.width=s[k]*12.5+'%'}}
+ for(let k of ['pm','tm','ur','over']){
+  const a=$('num'+k);if(!a)continue;
+  const value=displayAir(s,k);
+  if(a.textContent!==value)a.textContent=value;
+  $('bar'+k).style.width=s[k]*12.5+'%'
+ }
  let txt;
  if(i===0&&s.feed)txt='Над УП давление выше, чем в ТМ у крана. Оба пути в ТМ открыты.'+(s.ur<s.over-.001?' УР заряжается через Г.':'');
  else if(s.tm<.001&&s.ur<.001&&s.over<.001&&i>=4)txt=s.train&&s.train.pipe.some(v=>v>.005)?'У крана давление уже близко к нулю. Дальше по составу ещё есть сжатый воздух.':'УР, камера над УП и ТМ разряжены.';
@@ -4473,7 +4514,8 @@ function live(){
  if(s.train?.charging&&i<2)txt+=i===1&&s.ur>=4.999&&s.feed?' Часть воздуха уходит из ТМ в ЗР вагонов. По мере их наполнения расход снижается.':' Воздух из ТМ заряжает ЗР вагонов.';
  if(s.fault)txt=faults.kmHint(s);
  if(s.leak)txt+=' Включена внешняя утечка из ТМ.';
- if($('dyna'))$('dyna').textContent=(s.pause?'Пауза. ':'')+txt;
+ const note=$('dyna'),explanation=(s.pause?'Пауза. ':'')+txt;
+ if(note&&note.textContent!==explanation)note.textContent=explanation;
  if(worktab===0)updateDrawing(s);else updateMechanism(s)
  faults.update(s)
 }
@@ -5609,7 +5651,9 @@ function kvStep(l,dt){
  l.ex+=dt;
  l.relay=l.ex>=.13?mode:0;
  if(l.relay===1){
-  const change=Math.min(d,dt*.88,Math.max(0,s.pm-l.tc)/1.04);
+  // Вместе с задержкой клапана 0,13 с набор 0 → 3,5 занимает
+  // около 3,94 с в VI положении (контрольный ориентир, п. 8.5.16).
+  const change=Math.min(d,dt*.92,Math.max(0,s.pm-l.tc)/1.04);
   l.tc+=change;s.pm-=change*.04;
  }else if(s.fault?.id==='seat'){
   // Неплотный нижний конус пропускает даже на седле. При открытом
@@ -6603,6 +6647,9 @@ function labClean(){
 function labRoute(){
  const hash=location.hash.slice(1);
  if(labActive===hash&&labActive!=='')return;
+ // Урок и совместная работа используют одну страницу, но разные записи.
+ // Восстанавливаем последний кадр до смены модели и удаления её панели.
+ endDetentPress(true);historyView.stop();
  labActive=hash;labClean();desk.leave(page<3?sim:lab);labSolo=0;labSet(false);
  document.querySelector('.brand strong').textContent=hash==='km394'?'КМ-394':hash==='train'||hash==='intro'?'КМ + КВТ':'КВТ-254';
  if(hash==='km394'){page=0;partOrigin=0;returnToGuide=null;switchPage(1);return}
@@ -6856,7 +6903,7 @@ function kStableCause(l){
 }
 function labUpdate(){
  if(!lab||!$('klTitle'))return;
- const l=lab,s=l.s,vals=kvValues(l);
+ const l=labSeq?lab:historyView.forDisplay(lab),s=l.s,vals=kvValues(l);
  for(let id in vals)if($('kmtr'+id)){
   const reading=knum(vals[id]);
   if($('kmtr'+id).textContent===reading)continue;
@@ -6947,7 +6994,7 @@ function labTick(sec,t,advance){
   if(labSeq.auto&&!modal.open&&(labSeq.elapsed+=sec)>7)labChange(1)
  }else if(!l.pause&&!modal.open)advance(sec*l.speed);
  if(t-kLast>70){labUpdate();kLast=t}
- kMoveAir(l,sec,t)
+ kMoveAir(labSeq?l:historyView.forDisplay(l),sec,t)
 }
 function manualHandle(type,i){
  if(desk.training())return;
@@ -7154,6 +7201,14 @@ const historyView=(()=>{
  const plotSize=new ResizeObserver(()=>{dirty=true});
  const inWork=()=>page===1&&!guide?'km':(page===4||page===6)&&lab&&!labSeq?(page===6?'pair':'kv'):'';
  const reading=()=>!!tape?.reading;
+ // Во время повтора расчёт остановлен, но воздух на схеме движется.
+ // Используем отдельный снимок для вывода, не снимая модель с паузы.
+ function forDisplay(x){
+  if(!tape?.replay||tape.root!==x)return x;
+  const frame={...x,pause:false};
+  if(x.s)frame.s={...x.s,pause:false};
+  return frame
+ }
  const act=(a,title,html,extra='')=>btn('trace-'+a,title,html,extra);
  const time=t=>clockText({elapsed:t});
  const toggleText=(id,text)=>{const el=$(id);if(el&&el.textContent!==text)el.textContent=text};
@@ -7218,7 +7273,7 @@ const historyView=(()=>{
    ${act('end','К последнему кадру','В конец'+ic('SkipForward',14),'id="trEnd"')}
   </div>`
  }
- function applyFrame(oldPos){
+ function applyFrame(oldPos,hadJoint){
   const l=tape.root;
   if(mode==='km'){
    if(oldPos!==l.pos){
@@ -7230,23 +7285,26 @@ const historyView=(()=>{
   }else{
    if($('kvControl'))$('kvControl').value=l.request;
    $('kLeak')?.classList.toggle('active',!!l.leak);
-   labUpdate()
+   // При переходе через момент неисправности меняется и сам вид поезда.
+   // Обновление одних показаний не создаёт рисунок стыка на общем виде.
+   if(mode==='pair'&&l.view===0&&hadJoint!==!!l.s.fault?.line)labCanvas();
+   else labUpdate()
   }
   dirty=true
  }
  function seek(at,playing=false){
   if(!tape)return;
   endDetentPress(true);
-  const x=tape.root,old=(x.s||x).pos;
+  const x=tape.root,old=(x.s||x).pos,hadJoint=!!x.s?.fault?.line;
   tape.replay=playing;
   tape.seek(at);
-  applyFrame(old);paint(0)
+  applyFrame(old,hadJoint);paint(0)
  }
  function togglePlay(){
   const x=tape.root;
   if(tape.reading){
    tape.replay=!tape.replay;tape.cursor=x.elapsed;
-   if(mode==='km')controls();else labUpdate()
+   if(mode==='km'){controls();live()}else labUpdate()
   }else{
    desk.play(x);x.pause=!x.pause;
    if(mode==='km'){controls();live()}else labUpdate()
@@ -7329,7 +7387,7 @@ const historyView=(()=>{
   if(modeStamp!==stamp){
    modeStamp=stamp;
    document.body.classList.toggle('trPast',past);
-   document.body.classList.toggle('trPaused',x.pause);
+   document.body.classList.toggle('trPaused',paused);
    const button=$('trToggle');
    setButton(button,expanded?'Вернуться к схеме':'Открыть графики давления',expanded?ic('ArrowLeft',16)+'К схеме':ic('ChartLine',17)+'Графики');
    button.setAttribute('aria-expanded',String(expanded));
@@ -7590,7 +7648,7 @@ const historyView=(()=>{
   if(expanded)graph()
  }
  window.addEventListener('resize',()=>{dirty=true;drag=null});
- return {sync,tick,advance,paint,action,reading,replaying:()=>!!tape?.replay,close:()=>show(false)}
+ return {sync,tick,advance,paint,action,reading,forDisplay,stop,replaying:()=>!!tape?.replay,close:()=>show(false)}
 })();
 
 
@@ -8386,7 +8444,7 @@ const desk=(()=>{
    ['vector','Чертёж',!usePlate()&&!nearPiston],['pistonView','Поршень крупно',nearPiston],['photo','На фото',usePlate()],
    ...(!usePlate()&&!nearPiston?[['dims',dimensionsOn?'Скрыть подписи':'Показать подписи']]:[]),
    ['ink',inkMode?'Различать потоки по цвету':'Все потоки красным'],['airCatalog','Каналы и отверстия'],['wall','Плакат I и II'],
-   ...(figFor[sim.pos]&&!nearPiston?[['scan','Оригинал · '+labels[sim.pos]]]:[]),...(!guide?[['replay','Повторить процесс']]:[])
+   ...(figFor[sim.pos]&&!nearPiston?[['scan','Оригинал · '+labels[sim.pos]]]:[]),...(!guide?[['replay',sim.fault?'Запустить пример без неисправности':'Повторить процесс']]:[])
   ];
   openDialog('Вид схемы','<div class="dsMenu">'+rows.map(([a,t,on],i)=>btn('desk-open-'+a,t,t+(on?ic('Check',18):i<3?'':ic('ChevronRight',16)),
    'class="catrow mod '+(on?'sel':'')+'"'+(on?' aria-current="true"':''))).join('')+'</div>')
@@ -8492,7 +8550,9 @@ function dispatchAction(a){
   if(a==='stabPart'){chartDetail='stab';a='airpart'}
   if(guideAct(a)||dimensionActions(a))return;
   if(a==='carry'||a==='sample'){changeRunMode(a==='carry');return}
-  if(['replay','exOver','exFill'].includes(a)){replay(a==='exFill');return}
+  if(['replay','exOver','exFill'].includes(a)){
+   desk.play(sim);replay(a==='replay'?undefined:a==='exFill');return
+  }
   if(a==='ink'){inkMode=!inkMode;drawWork();live();return}
   if(a==='scan'){showOriginal();return}
   if(a==='vector'||a==='photo'||a==='pistonView'){
@@ -8553,10 +8613,10 @@ document.addEventListener('pointerdown',e=>{
  if(detentPress){endDetentPress(true);return}
  blockedDetent=null;
  const target=e.target.closest('[data-act]');
- if(!target||!/^(pos|lab-[HM])[0-5]$/.test(target.dataset.act)||e.button!==0||!e.isPrimary)return;
+ if(!target||target.disabled||!/^(pos|lab-[HM])[0-5]$/.test(target.dataset.act)||e.button!==0||!e.isPrimary)return;
  const p=detentPress={id:e.pointerId,target,x:e.clientX,y:e.clientY,session:lab};
  if(target.dataset.act==='lab-H0'&&!historyView.reading())p.timer=setTimeout(()=>{
-  if(detentPress!==p||!target.isConnected||lab!==p.session||labSeq||modal.open||historyView.reading())return;
+  if(detentPress!==p||!target.isConnected||target.disabled||lab!==p.session||labSeq||modal.open||historyView.reading())return;
   p.held=true;
   manualHandle('H',0)
  },280)
