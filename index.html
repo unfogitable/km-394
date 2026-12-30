@@ -2084,6 +2084,90 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
  #modal.ob .obBody #obText{margin:6px 0 12px;font-size:.89rem}
  #modal.ob .obBody button{min-height:41px;padding:8px}
 }
+
+/* В этих шагах схема или форма остаётся видимой рядом с навигацией. */
+#modal.ob #content:has(.obBackdrop){background:#132849c9}
+.obBackdrop{width:100%;height:100%;display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.obPair{
+ width:min(100%,1030px);max-height:100%;display:grid;align-items:center;
+ grid-template-columns:minmax(0,1fr) min(35%,344px);grid-template-rows:minmax(0,1fr);gap:14px
+}
+.obPair.obAir{height:min(100%,670px)}
+.obPair.obFault{width:min(100%,810px);grid-template-columns:minmax(0,1fr) min(41%,341px)}
+#obScene,.obPair #obCard{
+ position:relative;border-radius:18px;min-height:0;max-height:100%;min-width:0;background:#fff;box-shadow:0 12px 40px #10244425
+}
+#obScene{display:flex;flex-direction:column;gap:12px;padding:17px}
+.obAir #obScene{height:100%}
+.obSceneName{display:flex;align-items:center;gap:7px;color:#152f53;font-size:.98rem;font-weight:720;letter-spacing:-.02em}
+.obSceneName svg{color:#295cbe;flex:none}
+.obSceneName span{margin-left:auto;border-radius:7px;padding:4px 8px;background:#edf3ff;color:#2757b5;font-size:.75rem;font-weight:640}
+.obVariants{display:flex;gap:4px;background:#edf2f9;border-radius:12px;padding:4px}
+#obScene .obVariants button{flex:1;min-width:0;min-height:38px;line-height:1.15;font-size:.87rem;font-weight:640;padding:6px 3px;color:#53647c}
+#obScene .obVariants button[aria-pressed=true]{color:#174eca;background:#fff;box-shadow:0 1px 5px #1a365014}
+#obDiagram{display:block;flex:1;min-height:0;overflow:hidden;background:#fffefa;border:1px solid #d5dee9;border-radius:10px;padding:4px}
+#obRoute{text-align:center;color:#19436f;font-size:.95rem;font-weight:680;line-height:1.24;letter-spacing:-.018em}
+#obFields{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px;margin:-3px}
+#obFields .fxSheet{margin:0;gap:11px;grid-template-columns:minmax(0,1fr)}
+#obFields .fxSheet>*{grid-column:1;grid-row:auto}
+#obFields .fxTabs{position:sticky;top:0;z-index:3}
+#obFields .fxStart{padding:5px 0 0;margin:-5px 0 0;bottom:-3px}
+#obFields .fxField select{width:100%;min-width:0}
+#obFields #fxPreview .fxPicture{max-height:102px;margin:0 0 6px}
+#obFields .fxNote p{line-height:1.42;font-size:.89rem}
+#obFields button{min-width:0}
+#obFields .fxActions button{font-size:.84rem;padding:8px 4px;gap:4px}
+#obFields #fxResult{scroll-margin-block:8px}
+@media(min-width:561px) and (max-width:860px){
+ .obPair,.obPair.obFault{grid-template-columns:minmax(0,1fr) min(44%,310px);gap:9px}
+}
+@media(max-width:560px),(max-width:800px) and (min-height:740px){
+ .obPair,.obPair.obFault{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:center;
+  gap:10px;width:min(100%,480px)
+ }
+ .obPair.obAir{height:min(100%,846px)}
+ .obPair #obCard{max-height:46dvh}
+ .obPair .obSceneName{font-size:.9rem}
+ .obPair #obScene{padding:13px;gap:10px}
+ #obFields .fxSheet{gap:9px}
+ #obFields .fxActions button svg{display:none}
+}
+@media(max-height:700px),(max-width:360px){
+ .obPair #obScene{padding:10px;gap:7px}
+ #obScene .obVariants button{font-size:.78rem;min-height:32px}
+ #obRoute{font-size:.82rem}
+ #obFields .fxSheet{gap:7px}
+ #obFields .fxNote{padding:8px 9px}
+ #obFields .fxNote p{font-size:.81rem;line-height:1.3}
+ #obFields .fxField{font-size:.78rem;gap:3px}
+ #obFields .fxField select{padding-block:7px}
+ #obFields .fxActions button svg{display:none}
+ #obFields .fxActions button{min-height:36px;font-size:.8rem}
+ #obFields #fxPreview .fxPicture{max-height:68px}
+}
+@media(max-height:490px) and (min-width:561px){
+ .obPair .obSceneName{font-size:.8rem}
+ .obPair .obSceneName span{font-size:.68rem}
+ #obScene .obVariants{padding:3px}
+ #obScene .obVariants button{min-height:28px;font-size:.75rem}
+ #obFields .fxTabs button{min-height:30px;font-size:.82rem}
+ #obFields .fxTabs{padding:3px}
+}
+@media(max-height:390px){
+ .obFault .obSceneName{display:none}
+ #obFields .fxActions button{font-size:.77rem}
+}
+@media(max-height:600px) and (max-width:560px),(max-height:365px){
+ .obFault .obSceneName{display:none}
+ #obFields .fxTabs button{min-height:32px;padding:4px 2px}
+ #obFields .fxSheet{gap:5px}
+ #obFields #fxPreview .fxPicture{max-height:57px;margin-bottom:3px}
+ #obFields .fxField select{padding-block:6px}
+ #obFields .fxNote{padding:6px}
+ #obFields .fxField>svg{bottom:10px}
+}
+
 </style></head>
 <body>
 <header>
@@ -3604,11 +3688,13 @@ function pickPath(j){
  if($('chartTip'))$('chartTip').innerHTML=hintAir();
  updateDrawing(sim)
 }
-function updateDrawing(s){
- if(kmLens.open)kmLens.refresh();
+function updateDrawing(s,example=null){
+ // В знакомстве показываем отдельный снимок, даже если на основной схеме открыто фото.
+ const $=id=>(example?.root||document).getElementById(id);
+ if(!example&&kmLens.open)kmLens.refresh();
  const svg=$('airSketch');if(!svg)return;
- const state=s.flows||flowState(s),book=usePlate(),keys=selectedNetworks(s.pos);
- const focus=guide?.focus>=0?routeKeys(currentStep().routes[guide.focus][1]):focusRoute<0?null:(residualFlow(s)?'main under discharge':activeRoutes[s.pos][focusRoute])?.split(' ');
+ const state=s.flows||flowState(s),book=!example&&usePlate(),keys=selectedNetworks(s.pos);
+ const focus=example?example.focus:guide?.focus>=0?routeKeys(currentStep().routes[guide.focus][1]):focusRoute<0?null:(residualFlow(s)?'main under discharge':activeRoutes[s.pos][focusRoute])?.split(' ');
  const signature=keys.map(k=>[state[k],+charged(s,k)].join(',')).join('|')+'/'+focusRoute+'/'+(guide?guide.idx+':'+guide.focus:'')+'/'+[pressureSense(s),s.feed,s.breath,s.reverse,s.rec,s.stab,s.leak,s.tm<.001&&(s.over??s.ur)<.001].join();
  if(svg.dataset.flow!==signature){
   if(lapPosition(s.pos)){
@@ -3642,7 +3728,7 @@ function updateDrawing(s){
     $('guideMotion').setAttribute('transform','translate(455 411) rotate('+(s.dir===1?180:0)+')')
    }
    for(const [id,ratio] of [['valveSprings',s.feed?26/35:1],['redSpring',s.rec?1.2:1]])$(id)?.setAttribute('transform','scale(1 '+ratio+')');
-   if(nearPiston)updateClosePiston(s);
+   if(!example&&nearPiston)updateClosePiston(s);
    $('airJets').innerHTML=topFlows(state,focus);
    if($('vent'))$('vent').textContent=state.leak?(nearPiston?'Утечка':'Утечка вне крана'):'';
    if($('capCheck'))$('capCheck').setAttribute('visibility',s.reverse?'hidden':'visible');
@@ -3651,7 +3737,7 @@ function updateDrawing(s){
   }
  }
  if(!book){
-  if(nearPiston)setPressureLabels(s);
+  if(!example&&nearPiston)setPressureLabels(s);
   if($('stabPin')){
    const lift=s.stab?3+3*(s.stabLift??.6):0;
    const pin='translate(0 '+(-lift)+')',spring='scale(1 '+(1+lift/30)+')';
@@ -3664,7 +3750,7 @@ function updateDrawing(s){
   $('fillUP').style.opacity=density(s.over??s.ur);$('fillTM').style.opacity=density(s.tm);
  }
  if(svg.pauseAnimations){
-  let pause=s.pause||modal.open||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let pause=s.pause||(!example&&modal.open)||matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(pause!==svg.animationsPaused()){
    if(pause){
     svg.pauseAnimations();
@@ -3894,8 +3980,8 @@ function loadStockPrefs(){
  setConsist(result?.mode,result?.counts);
  resetAir(sim,0)
 }
-function makeTrain(p){
- const mode=consist.mode,n=consist.counts[mode],cfg=stockTypes[mode];
+function makeTrain(p,mode=consist.mode,n=consist.counts[mode]){
+ const cfg=stockTypes[mode];
  if(!n)return null;
  // Один участок трубы и отдельный ЗР на каждый реальный вагон.
  const cells=n,vol=cfg.pipe,step=cfg.step;
@@ -5824,6 +5910,7 @@ function kWashDefs(){
  ).join('')
 }
 function kPaintAir(svg,l,m){
+ const $=id=>svg.getRootNode().getElementById(id);
  // Короткое запаздывание дальней части заливки видно только в движении.
  // В неподвижном разрезе тон однороден. Давления модели здесь не меняются.
  const tick=l.elapsed,old=svg.kTints;
@@ -5913,7 +6000,7 @@ function kFlowSet(svg,flags){
  svg.kActiveKey=key;
  svg.kActiveArrows=[];
  for(const [k,on] of Object.entries(flags)){
-  const group=$('kf'+k);if(!group)continue;
+  const group=svg.getRootNode().getElementById('kf'+k);if(!group)continue;
   const display=on?'':'none';if(group.style.display!==display)group.style.display=display;
   if(on)for(const node of group.querySelectorAll('[data-n]')){
    const track=kJetTrack(node.previousElementSibling.getAttribute('d'));
@@ -5928,8 +6015,11 @@ function kMoveAir(l,sec,t){
   svg.kTintStamp=t;
   kPaintAir(svg,l,kMechanism(l))
  }
+ kAnimateArrows(svg,sec*(l.shot?1:Math.min(l.speed||1,2)),t)
+}
+function kAnimateArrows(svg,sec,t){
  if(!svg.kActiveArrows?.length)return;
- svg.kAirTime=(svg.kAirTime||0)+sec*(l.shot?1:Math.min(l.speed||1,2));
+ svg.kAirTime=(svg.kAirTime||0)+sec;
  if(t-(svg.kAirStamp||0)<32)return;
  svg.kAirStamp=t;
  for(const {node,track,count,wide} of svg.kActiveArrows){
@@ -6279,8 +6369,8 @@ function kSection(selectable=false){
  </svg>`
 }
 // Проекция рукоятки при повороте. На IV виден торец, на VI рукоятка справа.
-function kHandleProjection(index){
- const p=$('kProjection'),end=$('kGripEnd'),a=labAngles[index];
+function kHandleProjection(index,get=$){
+ const p=get('kProjection'),end=get('kGripEnd'),a=labAngles[index];
  if(p.dataset.angle===String(a))return;
  const prev=p.dataset.angle==null?a:+p.dataset.angle,start=performance.now();
  p.dataset.angle=String(a);
@@ -6300,18 +6390,24 @@ function kHandleProjection(index){
  };
  requestAnimationFrame(draw)
 }
-function kLine254(key,px,py,x,y){
- const el=$(key);if(!el)return;
+function kLine254(el,px,py,x,y){
+ if(!el)return;
  const dot=el.querySelector('circle'),line=el.querySelector('path');
  if(x!==undefined)line.setAttribute('d','M'+x+' '+y+'L'+px+' '+py);
  else line.setAttribute('d',line.getAttribute('d').split('L')[0]+'L'+px+' '+py);
  dot.setAttribute('cx',px);dot.setAttribute('cy',py)
 }
-function kMotion(l){
+// Независимые разрезы в подсказках используют те же детали и направления потока.
+function kSurface(root){
+ const $=id=>root.getElementById(id);
+ return {$,kText:(id,value)=>{const el=$(id);if(el&&el.textContent!==value)el.textContent=value}}
+}
+function kMotion(l,root=document,lens=kLens){
+ const {$,kText}=kSurface(root);
  const svg=$('kvDiagram');if(!svg)return;
  const call=(i,t)=>{if($(i).getAttribute('transform')!==t)$(i).setAttribute('transform',t)},shift=(i,y)=>call(i,'translate(0 '+y+')');
  const m=kMechanism(l),{move,drop,seat}=m,cup=m.cup+32,lift=24*l.switch38;
- const key=[l.h,l.labels,kLens,l.shot?.[4],move,drop,seat,l.isolated,lift,l.source,l.rising,l.relay,l.leak,l.kdo,l.tc,l.vr,l.pilot,m.bypass,m.seep].join('|');
+ const key=[l.h,l.labels,lens,l.shot?.[4],move,drop,seat,l.isolated,lift,l.source,l.rising,l.relay,l.leak,l.kdo,l.tc,l.vr,l.pilot,m.bypass,m.seep].join('|');
  kPaintAir(svg,l,m);
  if(svg.kSectionKey===key)return;
  svg.kSectionKey=key;
@@ -6329,7 +6425,7 @@ function kMotion(l){
  outlet.style.display=releaseOpen?'':'none';
  $('kReleaseArrow').setAttribute('fill',m.local?'#e83340':'#fffefa');
  call('kTurn','rotate('+(-labAngles[l.h])+')');
- kHandleProjection(l.h);
+ kHandleProjection(l.h,$);
  for(let i=0;i<6;i++){
   const mark=$('kPos'+i);mark.classList.toggle('on',i===l.h);
   if(mark.dataset.act)mark.setAttribute('aria-pressed',String(i===l.h))
@@ -6347,18 +6443,18 @@ function kMotion(l){
  kFlowSet(svg,f);
  $('kForce').style.display=m.vent||m.feed?'':'none';call('kForce',m.vent?'translate(0 1095) scale(1 -1)':'translate(0 0)');
  $('kForce').lastElementChild.style.display=m.vent?'none':'';
- $('kNotes').style.display=l.labels&&!kLens?'':'none';
- $('kZoomSeat').style.display=kLens==='valve'?'':'none';
- $('kZoomVR').style.display=kLens==='pilot'?'':'none';
+ $('kNotes').style.display=l.labels&&!lens?'':'none';
+ $('kZoomSeat').style.display=lens==='valve'?'':'none';
+ $('kZoomVR').style.display=lens==='pilot'?'':'none';
  // На крупном плане КДО показываем торец буфера целиком.
- $('kGrip254').style.display=kLens==='pilot'?'none':'';
- $('kZoomHandle').style.display=kLens==='handle'?'':'none';
- $('kArmView').style.display=kLens==='handle'?'':'none';
+ $('kGrip254').style.display=lens==='pilot'?'none':'';
+ $('kZoomHandle').style.display=lens==='handle'?'':'none';
+ $('kArmView').style.display=lens==='handle'?'':'none';
  const right=l.h>=4,c=Math.cos(labAngles[l.h]*D),gripX=458-302*c;
  const changeSide=(id,on,dx,dy,x,y)=>{
   const e=$(id);e.setAttribute('transform','translate('+(on?dx:0)+' '+(on?dy:0)+')');
   const box=e.querySelector('rect'),bx=+box.getAttribute('x'),w=+box.getAttribute('width');
-  kLine254(id,x-(on?dx:0),y-(on?dy:0),x>bx+(on?dx:0)+w*.5?bx+w:bx,+box.getAttribute('y')+(+box.getAttribute('height'))/2)
+  kLine254(e,x-(on?dx:0),y-(on?dy:0),x>bx+(on?dx:0)+w*.5?bx+w:bx,+box.getAttribute('y')+(+box.getAttribute('height'))/2)
  };
  changeSide('kGripName',right,750,64,gripX,Math.abs(c)<.3?314:right?331:282);
  changeSide('kLoadName',right||l.h===3,-733,-62,490,l.h===3?351:305+(cup+drop)/2);
@@ -6368,14 +6464,14 @@ function kMotion(l){
  [['kCupName','kZoomCupName'],517,216+cup],[['kTagSingle','kZoomSingle','kZoomMono'],509,428.5+drop],[['kTagDual','kZoomDual'],517,493.5+move],
  [['kTagStem','kZoomStem'],474,622+move],[['kTagValve','kZoomValve'],462,659+seat],[['kTagSpring'],467,731+seat/2],
  [['kTagRelease','kZoomRelease'],267,353],[['kTagSw','kZoomSw'],267,513-lift],[['kTagSmall','kZoomSmall'],278,464-lift/2]
- ])for(const k of keys)kLine254(k,px,py);
+ ])for(const k of keys)kLine254($(k),px,py);
  const label=(id,on)=>{kText(id,on?'Открыт':'Закрыт');$(id).setAttribute('fill',on?'#047758':'#855334')};
  label('kReleaseMain',releaseOpen);
  const cutText=lift>0&&lift<24?(l.isolated?'Окно закрывается':'Окно открывается'):lift===24?'Окно закрыто':'Окно открыто';
  for(const id of ['kSwMain','kCutMode']){
   kText(id,cutText);$(id).setAttribute('fill',lift===24?'#993516':'#076c5a')
  }
- if(kLens){
+ if(lens){
   label('kExState',m.exhaust);label('kInState',m.feed);label('kReleaseState',releaseOpen);
   if(m.seep)kText('kInState','Есть поток');
   $('kSeatGuide').setAttribute('d','M725 724L477 '+(645+move*.5+seat*.5)+'M725 812L479 '+(700+seat*.5));
@@ -6522,7 +6618,8 @@ function kJointState(l){
   localCharge||flow.wagonfill?'ТМ → ВР → запасный резервуар':urIn?'ПМ → КМ → УР':urOut?'Снижение давления в УР':'Тормоза отпущены';
  return {flow,route,pending:m.pending}
 }
-function kJointUpdate(l){
+function kJointUpdate(l,root=document){
+ const {$,kText}=kSurface(root);
  const s=l.s,b=s.train,svg=$('kJoint');if(!svg)return;
  const vals=kvValues(l);
  for(const key in vals)kText('kq'+key,knum(vals[key]));
@@ -8021,35 +8118,96 @@ const faults=(()=>{
   draft={id:f?.id||catalog()[0].id,edge:Math.min(max,f?.line?.edge??Math.floor((max+1)/2)),tab};
   form()
  }
- function form(){
-  const b=state().train,train=page===6,quiz=draft.tab==='quiz';
-  const locked=train&&!b;
+ function faultFields(cfg,n){
+  const opts=catalog().map(d=>option(d.id,d.name,cfg.id)).join('');
+  const joints=page===6?select('fxEdge','Место в составе',Array.from({length:n},(_,i)=>option(i,place(i),cfg.edge)).join('')):'';
+  return select('fxSelect',page===6?'Что произошло':'Неисправность · '+unit(),opts)+joints
+ }
+ function guessField(answer){
+  const opts=option('','Выбери причину',answer||'')+catalog().map(z=>option(z.id,z.name,answer)).join('');
+  return select('fxGuess','Твоя версия',opts)
+ }
+ function pickerBody(cfg,n,example=false){
+  const quiz=cfg.tab==='quiz';
   const modes=['Изучение','Диагностика'].map((t,i)=>btn(i?'fault-quiz':'fault-study',t,t,'aria-pressed="'+(i===+quiz)+'"')).join('');
   const tabs='<div class="fxTabs" role="group" aria-label="Режим">'+modes+'</div>';
-  if(locked){
+  if(quiz)return wrap(tabs+
+   '<div class="fxNote"><strong>'+unit()+' · один скрытый дефект</strong><p>'+task()+'</p>'+
+   (example?'':'<p>Чтобы ответить, открой «Диагностику» под схемой. Можно проверить версию ещё раз или посмотреть разбор.</p>')+'</div>'+
+   primary('random','Начать диагностику')+(example?'':'<small>Начнётся новый пример с отдельной записью.</small>'));
+  return wrap(tabs+faultFields(cfg,n)+'<div id="fxPreview"></div>'+
+   (example?'':'<small>Пример начнёт новую запись. «Включить сейчас» сохранит текущие давления и время.</small>')+
+   '<div class="fxActions fxStart">'+primary('example','Запустить пример')+button('apply','Включить сейчас')+'</div>')
+ }
+ function watchFields(cfg,example=false){
+  const preview=()=>{
+   cfg.id=$('fxSelect').value;
+   if(page===6)cfg.edge=+$('fxEdge').value;
+   const d=entry(cfg);
+   const desc=example?'<p>'+d.start+'</p>':'<p>'+d.note+'</p><p><b>В примере</b> · '+d.start+'</p>';
+   $('fxPreview').innerHTML=(page===6?jointPicture(d,cfg.edge):'')+'<div class="fxNote">'+desc+'</div>'
+  };
+  $('fxSelect').onchange=preview;
+  if(page===6)$('fxEdge').onchange=preview;
+  preview()
+ }
+ function form(){
+  const b=state().train;
+  if(page===6&&!b){
    openDialog('Неисправности',wrap('<div class="fxNote">'+ic('TrainFront',24)+'<strong>Одиночный локомотив</strong><p>Чтобы выбрать соединение рукавов, добавь хотя бы один вагон.</p></div>'+button('stock','Выбрать состав','primary')));
    return
   }
-  if(quiz){
-   openDialog('Неисправности',wrap(tabs+
-    '<div class="fxNote"><strong>'+unit()+' · один скрытый дефект</strong><p>'+task()+'</p><p>Чтобы ответить, открой «Диагностику» под схемой. Можно проверить версию ещё раз или посмотреть разбор.</p></div>'+
-    primary('random','Начать диагностику')+'<small>Начнётся новый пример с отдельной записью.</small>'));
-   return
+  openDialog('Неисправности',pickerBody(draft,b?.n));
+  if(draft.tab!=='quiz')watchFields(draft)
+ }
+ // Меню обзора работает со своим выбором. Оно не запускает сценарии и не открывает
+ // ответ к задаче, которую человек уже решает в тренажёре.
+ function walkthrough(host,tab,choice,change,explain){
+  const n=state().train?.n||6;
+  choice.tab=tab;
+  choice.id??=catalog()[0].id;
+  choice.edge??=Math.floor(n/2);
+  const sample=page===6?['both','При торможении давление в голове снижается, а хвост не реагирует. Утечки из рукавов нет.']:
+   page===4?['seat','Ручка во II, команды от ВР нет. Воздух из ПМ всё равно проходит через нижнее седло в ТЦ.']:
+   ['check','В III положении давление в УР выше, чем в ТМ. Обратный клапан остаётся закрытым.'];
+  const prompt='Выбери причину и нажми «Проверить». Можно попробовать ещё раз или открыть ответ. «Завершить» вернёт тебя к выбору задачи.';
+  function draw(answer=false){
+   host.innerHTML=answer?wrap('<strong>Диагностика · пробная задача</strong><div class="fxNote"><p>'+sample[1]+'</p></div>'+
+    guessField('')+'<div id="fxResult" role="status"></div>'+button('guess','Проверить','primary')+
+    '<div class="fxActions">'+button('reveal','Показать ответ','link')+button('off','Завершить','link')+'</div>'):pickerBody(choice,n,true);
+   if(tab==='study')watchFields(choice,true);
+   if(answer)$('fxGuess').onchange=()=>{
+    $('fxResult').textContent='';
+    explain(prompt)
+   };
+   for(const el of host.querySelectorAll('[data-act]')){
+    el.dataset.demo=el.dataset.act.slice(6);
+    el.removeAttribute('data-act')
+   }
+   host.scrollTop=0
   }
-  const opts=catalog().map(d=>option(d.id,d.name,draft.id)).join('');
-  const joints=train?select('fxEdge','Место в составе',Array.from({length:b.n},(_,i)=>option(i,place(i),draft.edge)).join('')):'';
-  openDialog('Неисправности',wrap(tabs+select('fxSelect',train?'Что произошло':'Неисправность · '+unit(),opts)+joints+
-   '<div id="fxPreview"></div><small>Пример начнёт новую запись. «Включить сейчас» сохранит текущие давления и время.</small>'+
-   '<div class="fxActions fxStart">'+primary('example','Запустить пример')+button('apply','Включить сейчас')+'</div>'));
-  const preview=()=>{
-   draft.id=$('fxSelect').value;
-   if(train)draft.edge=+$('fxEdge').value;
-   const d=entry(draft);
-   $('fxPreview').innerHTML=(train?jointPicture(d,draft.edge):'')+'<div class="fxNote"><p>'+d.note+'</p><p><b>В примере</b> · '+d.start+'</p></div>'
-  };
-  $('fxSelect').onchange=preview;
-  if(train)$('fxEdge').onchange=preview;
-  preview()
+  draw();
+  host.onclick=e=>{
+   const a=e.target.closest('[data-demo]')?.dataset.demo;
+   if(!a)return;
+   e.stopPropagation();
+   if(a==='study'||a==='quiz'){if(a!==tab)change(a);return}
+   if(a==='random'||a==='off'){
+    draw(a==='random');
+    explain(a==='random'?prompt:'');
+    host.querySelector('select,[data-demo=quiz]')?.focus({preventScroll:true});
+    return
+   }
+   if(a==='guess'||a==='reveal'){
+    const ok=$('fxGuess').value===sample[0],result=$('fxResult');
+    result.textContent=a==='reveal'?entry({id:sample[0]}).name:ok?'Верно!':$('fxGuess').value?'Пока не совпало. Попробуй ещё раз.':'Сначала выбери причину.';
+    result.style.color=ok||a==='reveal'?'#08735f':'';
+    if(ok||a==='reveal')explain(entry({id:sample[0]}).note);
+    result.scrollIntoView({block:'nearest'});
+    return
+   }
+   if(a==='example'||a==='apply')explain(a==='example'?'«Запустить пример» создаёт новую запись с заданными положениями ручек. Здесь показан только обзор.':'«Включить сейчас» добавляет дефект при текущих давлениях. Во время обзора тренажёр остаётся без изменений.')
+  }
  }
  function task(){
   return page===6?'Сравни давления по вагонам во II. Переведи КМ в V, затем в IV и проверь реакцию хвоста. Какой дефект на стыке?':
@@ -8068,9 +8226,8 @@ const faults=(()=>{
    return
   }
   if(secret(f)){
-   const answers=option('','Выбери причину',f.answer||'')+catalog().map(z=>option(z.id,z.name,f.answer)).join('');
    openDialog('Диагностика',wrap('<div class="fxNote"><strong>'+unit()+' · скрытый случай</strong><p>'+task()+'</p></div>'+
-    below+select('fxGuess','Твоя версия',answers)+'<div id="fxResult" role="status">'+message+'</div>'+
+    below+guessField(f.answer)+'<div id="fxResult" role="status">'+message+'</div>'+
     button('guess','Проверить','primary')+'<div class="fxActions">'+button('reveal','Показать ответ','link')+button('off','Завершить','link')+'</div>'));
    return
   }
@@ -8264,7 +8421,7 @@ const faults=(()=>{
   const f=s.fault;
   return f?.line&&!secret(f)?f.line.edge:-1
  }
- return {row,action,update,kmHint,pairHint,kvHint,divider}
+ return {row,action,update,walkthrough,kmHint,pairHint,kvHint,divider}
 })();
 
 
@@ -8442,6 +8599,14 @@ const desk=(()=>{
    <details id="dsDials" name="dsGroup"><summary>${ic('Gauge',18)}<b>${pair?'Ручки кранов':'Ручка крана'}</b><span id="dsAngle"></span>${arrow}</summary><div class="dsBody dsHands"></div></details>
   </div>`
  }
+ // Возврат после подсказок уже восстанавливает прокрутку. Событие toggle приходит позже.
+ const restoredPanels=new WeakSet();
+ function restorePanel(host,opened){
+  for(const group of host.querySelectorAll('.dsGroups>details')){
+   if(group===opened&&!group.open)restoredPanels.add(group);
+   group.open=group===opened
+  }
+ }
  function mount(host){
   if(training()){renderLesson();return}
   const out=host.querySelector('.dsHands');
@@ -8458,10 +8623,10 @@ const desk=(()=>{
   }
   const panels=host.querySelectorAll('.dsGroups>details');
   panels.forEach(group=>group.addEventListener('toggle',()=>{
-   if(!group.open||!group.isConnected)return;
+   if(restoredPanels.delete(group)||!group.open||!group.isConnected||modal.classList.contains('ob'))return;
    for(const el of panels)if(el!==group)el.open=false;
    requestAnimationFrame(()=>{
-    if(!group.open)return;
+    if(!group.open||!group.isConnected||modal.classList.contains('ob'))return;
     const rect=group.getBoundingClientRect(),scrolling=host.scrollHeight>host.clientHeight+1&&getComputedStyle(host).overflowY==='auto';
     const limit=scrolling?host.getBoundingClientRect().bottom:innerHeight;
     const row=host.querySelector('[data-valve]');
@@ -8539,7 +8704,123 @@ const desk=(()=>{
   }
  }
  return {arm,start,init,leave,home,landscape,overview,paintConsist,showOverview:l=>training()||(!fullMap&&!l.s.fault),groups,mount,status,cmd,begin,lessonPanel,training,tryStep,afterAdvance,
-  play:x=>ready.delete(x)}
+  restorePanel,play:x=>ready.delete(x)}
+})();
+
+// В обзоре открываются те же разрезы и меню, что и в «Работе».
+// Отдельный экземпляр модели нужен, чтобы не менять ручки, запись и текущую диагностику.
+const tourScenes=(()=>{
+ const panels={
+  km394:[
+   ['УР → Ат','УР → золотник → Ат₁ и Ат₂','В положении V воздух выходит из УР через золотник. Переключись на ТМ и проследи второй путь.'],
+   ['ТМ → Ат₃','ТМ → выпускной клапан → Ат₃','Давление над уравнительным поршнем снизилось. Поршень поднялся и открыл выпуск из ТМ.']
+  ],
+  kvt254:[
+   ['IV · Торможение','ПМ → клапан № 18 → ТЦ','Синий поток идёт из ПМ через открытый впуск. Зелёным показан путь к ТЦ. Выбери «II · Отпуск» для сравнения.'],
+   ['II · Отпуск','ТЦ → полый хвостовик → Ат','Впуск закрылся. Воздух выходит из ТЦ через полый хвостовик между дисками и дальше в атмосферу.']
+  ],
+  train:[
+   ['Поезд','КМ · V     /     КВТ · II','КМ снижает давление в ТМ. Сравни путь к ТЦ локомотива и к ТЦ вагона. Кнопки над схемой откроют оба крана в этот же момент.'],
+   ['КМ № 394','УР → Ат₁ и Ат₂     /     ТМ → Ат₃','Из УР воздух выходит через золотник. Уравнительный поршень открывает выпуск из ТМ. Теперь посмотри на КВТ.'],
+   ['КВТ № 254','ВР → КДО     /     ПМ → ТЦ','Красным показана команда от ВР, синим — питание от ПМ. КВТ повторяет команду ВР, зелёный поток идёт к ТЦ локомотива.']
+  ]
+ };
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const sceneStyle=`<style>
+  :host{--air-pm:var(--tone-pm);--air-tm:var(--tone-tm);--air-ur:var(--tone-ur);--air-atm:var(--tone-atm)}
+  svg{display:block;width:100%;height:100%;pointer-events:none}
+  .hitbox,.trace .back,.trace .fwd,.trace.idle,.trace.held,.trace.dimmed,.dims,.topNotes,.plateLabels,#airSketch>text{display:none}
+  .obPorts{font-family:Inter,Arial,sans-serif;font-weight:720;fill:#1e3552;paint-order:stroke;stroke:#fffefa;stroke-width:3;stroke-linejoin:round}
+  .trace.plus .fwd,.trace.minus .back{display:block}
+  .trace .line{stroke-width:5}.trace .haloLine{stroke-width:8}
+  .kjet path:first-child{stroke-width:4}
+  .kdiagram text{font-family:Inter,Arial,sans-serif;letter-spacing:-.015em}
+ </style>`;
+ let animation=0;
+ function stop(){cancelAnimationFrame(animation);animation=0}
+ function animate(svg){
+  if(!svg||reduced.matches)return;
+  let last=performance.now();
+  function draw(t){
+   if(!svg.isConnected||reduced.matches)return;
+   kAnimateArrows(svg,Math.min(.1,(t-last)/1000),t);last=t;
+   animation=requestAnimationFrame(draw)
+  }
+  animation=requestAnimationFrame(draw)
+ }
+ function example(mode,variant){
+  if(mode==='kvt254'){
+   const model=runPreset(false,variant?5:0);
+   labAdvance(model,variant?.65:1.35);
+   return model
+  }
+  const model=freshLab(true);
+  // Небольшой учебный состав одинаков на всех экранах, в том числе у одиночного локомотива.
+  const b=model.s.train=makeTrain(5,1,6);
+  Object.assign(b,distributorState(b.n,5));
+  setCombined(model,4);
+  labAdvance(model,2.2);
+  return model
+ }
+ // В увеличенном фрагменте оставляем только подписи, относящиеся к показанным путям.
+ function kmExample(root,s,part){
+  root.innerHTML=sceneStyle+airDrawing(s.pos);
+  const cut=root.getElementById('airSketch'),both=part===null;
+  cut.setAttribute('viewBox',both?'125 37 612 585':part?'435 334 313 281':'129 36 436 461');
+  const focus=both?null:activeRoutes[s.pos][part?2:0].split(' ');
+  updateDrawing(s,{root,focus});
+  // На пересечении с неработающей линией ПМ активная ветвь УР остаётся сплошной.
+  if(!part)cut.append(root.getElementById('ink-tap'));
+  const size=both?26:21;
+  const ur=flag(198,421,'УР','',size)+flag(360,134,'Золотник','',size)+
+   flag(462,217,'Ат₁','',size)+flag(529,217,'Ат₂','',size);
+  const tm=flag(566,601,'Ат₃','',size)+flag(683,601,'ТМ','',size)+flag(566,417,'УП','',both?22:17);
+  const ports=document.createElementNS(cut.namespaceURI,'g');
+  ports.setAttribute('class','obPorts');
+  ports.innerHTML=both?ur+tm:part?tm:ur;
+  cut.append(ports)
+ }
+ function diagram(host,mode,explain){
+  const pair=mode==='train',km=mode==='km394',views=panels[mode];
+  const heading=pair?'Поезд · 6 вагонов':km?'КМ № 394 · V':'КВТ № 254';
+  host.innerHTML=`<div class="obSceneName">${ic('Waypoints',18)}${heading}<span>Пример</span></div>
+   <div class="obVariants" role="group" aria-label="Выбери вид схемы">${views.map(([label],i)=>`<button type="button" data-map="${i}">${label}</button>`).join('')}</div>
+   <div id="obDiagram" inert></div><div id="obRoute"></div>`;
+  // Идентификаторы каналов и градиентов не пересекаются с основной схемой.
+  const root=$('obDiagram').attachShadow({mode:'open'}),tabs=host.querySelectorAll('[data-map]');
+  const frame=mode==='kvt254'?null:example(mode,0);
+  function paint(i){
+   stop();
+   const model=frame||example(mode,i);
+   for(const el of tabs)el.setAttribute('aria-pressed',String(+el.dataset.map===i));
+   $('obRoute').textContent=views[i][1];
+   explain(views[i][2]);
+   if(km||pair&&i===1){
+    kmExample(root,model.s,km?i:null);
+    return
+   }
+   if(pair&&i===0){
+    root.innerHTML=sceneStyle+kJoint(model);
+    kJointUpdate(model,root);
+    animate(root.getElementById('kJoint'));
+    return
+   }
+   root.innerHTML=sceneStyle+kSection();
+   const svg=root.getElementById('kvDiagram');
+   if(!pair){
+    svg.setAttribute('viewBox','362 375 576 676');
+    root.getElementById('kValveBody').setAttribute('clip-path','url(#kRightWindow)')
+   }else{
+    model.labels=false;
+    svg.setAttribute('viewBox','100 318 612 745')
+   }
+   kMotion(model,root,pair?'':'valve');
+   animate(svg)
+  }
+  for(const el of tabs)el.onclick=()=>paint(+el.dataset.map);
+  paint(0)
+ }
+ return {diagram,stop}
 })();
 
 // Знакомство с тренажёром. Состояние урока и состояния трёх подсказок независимы.
@@ -8573,21 +8854,29 @@ const onboarding=(()=>{
   const tabs=km||kv?
    ['Три вида крана','В «Работе» следи за воздухом. В «Разборке» снимай подсвеченные детали по порядку. На «Стенде» нажми на деталь, чтобы рассмотреть её.']:
    ['Меняй вид без сброса','«Поезд» показывает состав. Нажми «КМ № 394» или «КВТ № 254», чтобы увидеть схему крана с теми же давлениями.'];
-  const detail=km?(worktab===0?
-   ['.dsPaper','Увеличь схему','Кнопка «Увеличить» разворачивает схему на весь экран. Положение ручки можно менять кнопками под схемой.']:
-   ['#worktabs','Выбери вид','Здесь можно рассмотреть золотник, зазоры и 3D-модель. Чтобы вернуться к движению воздуха, нажми «Пневмосхема».']):
-   kv?['.kUnder','Рассмотри механизм','Нажми «Вид схемы» и выбери, например, «Канал КДО и ниппель». Кнопка с лупой меняет масштаб.']:
-   lab.view===0?['.kUnder','Давление по составу','Кнопка «По вагонам» открывает таблицу. В ней можно сравнить показания в начале и конце состава.']:
-   ['.kUnder','Рассмотри кран','Кнопкой с лупой увеличь схему. На вкладке «Поезд» нажми «По вагонам» для сравнения показаний.'];
+  const mapEntry=km?
+   [worktab===0?'.dsPaper':'#worktabs','Путь воздуха в КМ','На вкладке «Пневмосхема» нажми «Увеличить». Под схемой останутся кнопки ручки. Сейчас посмотрим два пути в положении V.']:
+   kv?['.kUnder','Путь воздуха в КВТ','Открой «Вид схемы» → «Клапан и полый хвостовик». Сейчас увидишь этот узел крупно при торможении и отпуске.']:
+   [lab.view?'#tabs':'.kUnder','Как связаны краны',lab.view?'Вернись на вкладку «Поезд», чтобы сравнить локомотив с вагонами. Посмотрим на поезд и оба крана в один момент торможения.':
+    document.querySelector('.kUnder [data-act="desk-map"]')?.textContent.includes('Пневмосхема')?
+    'На вкладке «Поезд» нажми «Пневмосхема». Кнопка «По вагонам» откроет показания каждого вагона. Посмотрим на схему при торможении.':
+    '«По вагонам» открывает показания каждого вагона. Сейчас посмотрим на поезд и оба крана в один момент торможения.'];
+  const settings=km?'В «Настройках» выбери состав и начальное давление.':
+   kv?'В «Настройках» можно задать команду от ВР.':'В «Настройках» выбери состав и число вагонов.';
+  const solo=mode==='train'&&!lab.s.train;
+  const active=$('fxButton')?.dataset.mode;
+  const study=active==='quiz'?'В «Занятиях» нажми «Диагностика», чтобы проверить ответ. Пробная задача в обзоре не изменит твоё задание.':
+   active?'В «Занятиях» нажми на название неисправности. В обзоре можно попробовать другие варианты, сохранив текущую задачу.':
+   settings+' В «Занятиях» нажми «Неисправности».'+(solo?' Для стыка нужен хотя бы один вагон.':km?worktab===0?' Рядом есть разбор по шагам.':'':' Рядом есть готовые примеры.');
   return [
    [controls,...handle],
    [km?'#gbar':'.kMeters',...meters],
-   ['#tabs',...tabs],detail,
+   ['#tabs',...tabs],mapEntry,
+   [null,km?'Два пути выпуска':kv?'Впуск и выпуск':'Торможение поезда','','air'],
    ['#trBar .trControls','Управляй временем','«Пуск» запускает модель, «Пауза» останавливает. Нажми на скорость, чтобы её изменить. В «Графиках» можно перемотать запись.'],
-   ['#dsStudy>summary,#dsOptions>summary','Занятия и настройки',km?
-    'В «Занятиях» разбери движение воздуха по шагам. В «Настройках» выбери состав и начальное давление.':
-    kv?'В «Занятиях» открой примеры. Чтобы увидеть работу повторителя, выбери II и задай команду от ВР в «Настройках».':
-    'В «Настройках» выбери состав и число вагонов. В «Занятиях» открой «Неисправности», чтобы разобрать разрыв рукавов.']
+   ['#fxButton','Занятия и настройки',study],
+   [null,'Изучение', (solo?'Показываем пример с вагонами. ':'')+(km||kv?'Выбери дефект. ':'Выбери дефект и стык. ')+'«Запустить пример» начнёт новую запись. «Включить сейчас» сохранит текущие давления.','study'],
+   [null,'Диагностика','Запусти диагностику, сравни показания и снова открой «Диагностику» под схемой. Здесь можно попробовать на отдельной задаче.','quiz']
   ]
  }
  let route='',screen='',steps=[],index=0,origin,frame=0;
@@ -8624,24 +8913,38 @@ const onboarding=(()=>{
    </div></section></div>`,invite?'lesson':'new')
  }
  function step(){
-  const [,title,note]=steps[index],last=index===steps.length-1;
-  show('tour',`<div id="obRing" aria-hidden="true"></div>
-   <section id="obCard">
+  tourScenes.stop();
+  const [query,title,note,scene]=steps[index],last=index===steps.length-1;
+  const panel=$('dsStudy');
+  if(panel)panel.open=query==='#fxButton';
+  const next=last?'Готово':steps[index+1][3]==='air'?'Показать':'Далее';
+  const card=`<section id="obCard">
     <div class="obMeta"><b>${names.get(route)}</b><span>${index+1} из ${steps.length}</span></div>
     <div class="obTrack" aria-hidden="true">${steps.map((_,n)=>'<i'+(n<=index?' class="on"':'')+'></i>').join('')}</div>
     <div aria-live="polite" aria-atomic="true"><h2 id="obTitle">${title}</h2><p id="obText">${note}</p></div>
     <div class="obFoot">${button('skip','Пропустить')}
      ${index?button('back',ic('ChevronLeft',19)+'<span>Назад</span>','border'):''}
-     ${button('next',last?'Готово'+ic('Check',17):'Далее'+ic('ArrowRight',16),'primary')}
+     ${button('next',next+(last?ic('Check',17):ic('ArrowRight',16)),'primary')}
     </div>
-   </section>`,'next')
+   </section>`;
+  if(!scene){show('tour','<div id="obRing" aria-hidden="true"></div>'+card,'next');return}
+  show('scene',`<div class="obBackdrop"><div class="obPair ${scene==='air'?'obAir':'obFault'}">
+   <section id="obScene" aria-label="Учебный пример"></section>${card}</div></div>`,'next');
+  const host=$('obScene'),explain=text=>{$('obText').textContent=text||note};
+  if(scene==='air')tourScenes.diagram(host,route,explain);
+  else{
+   host.innerHTML=`<div class="obSceneName">${ic('TriangleAlert',17)}Неисправности<span>Обзор</span></div><div id="obFields"></div>`;
+   faults.walkthrough($('obFields'),scene,origin.choice,tab=>{
+    index=steps.findIndex(s=>s[3]===tab);step()
+   },explain)
+  }
  }
  function start(){
   historyView.sync();
   const host=document.querySelector('#panel .dsPanel');
   if(!host)return;
-  origin={host,panel:host.scrollTop,top:window.scrollY,diagram:$('workstage').scrollTop};
-  steps=instructions(route).filter(([query])=>visible(query).length);
+  origin={host,choice:{},opened:host.querySelector('.dsGroups>details[open]'),panel:host.scrollTop,top:window.scrollY,diagram:$('workstage').scrollTop};
+  steps=instructions(route);
   index=0;
   if(steps.length)step()
  }
@@ -8649,12 +8952,14 @@ const onboarding=(()=>{
   if(!screen)return;
   screen='';
   cancelAnimationFrame(frame);
+  tourScenes.stop();
   modal.close();
   modal.classList.remove('ob');
   modal.removeAttribute('aria-labelledby');
   modal.removeAttribute('aria-describedby');
   $('content').replaceChildren();
   if(origin){
+   desk.restorePanel(origin.host,origin.opened);
    origin.host.scrollTop=origin.panel;
    $('workstage').scrollTop=origin.diagram;
    window.scrollTo({top:origin.top,behavior:'instant'});
@@ -8695,7 +9000,7 @@ const onboarding=(()=>{
  modal.addEventListener('cancel',e=>{
   if(!screen)return;
   e.preventDefault();
-  if(screen==='tour')finish('skipped');
+  if(screen==='tour'||screen==='scene')finish('skipped');
   else if(screen==='invite')choose('practice');
   else{memory.set(visit,'dismissed');leave()}
  });
@@ -8786,7 +9091,7 @@ const onboarding=(()=>{
  document.fonts?.addEventListener('loadingdone',schedule);
  // Не даём колесу под подсказкой сдвинуть экран относительно подсветки.
  for(const event of ['wheel','touchmove'])modal.addEventListener(event,e=>{
-  if(screen&&e.cancelable&&!e.ctrlKey&&!(e.touches?.length>1)&&!e.target.closest('#obCard,.obWelcome'))e.preventDefault()
+  if(screen&&e.cancelable&&!e.ctrlKey&&!(e.touches?.length>1)&&!e.target.closest('#obCard,.obWelcome,#obScene'))e.preventDefault()
  },{passive:false});
  return {enter,leave,replayButton}
 })();

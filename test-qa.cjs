@@ -32,6 +32,25 @@ async function checkWelcome(browser) {
     await frame();
   };
   const closed = async () => assert.equal(await page.locator('dialog[open]').count(),0);
+  const demo = async action => {
+    const node=page.locator('#obFields [data-demo="'+action+'"]');
+    assert(await node.isVisible(), 'Нет кнопки примера '+action);
+    await node.dispatchEvent('click');
+    await frame();
+    assert.equal(await page.locator('#obFields [data-act]').count(),0);
+  };
+  const map = async (n,id,flows) => {
+    await page.locator('[data-map="'+n+'"]').dispatchEvent('click');
+    await frame();
+    const actual=await page.locator('#obDiagram').evaluate(host=>{
+      const svg=host.shadowRoot.querySelector('svg');
+      const active=svg.kActiveKey?.split('|')||Array.from(svg.querySelectorAll('.trace.plus,.trace.minus'))
+        .filter(lane=>getComputedStyle(lane).display!=='none').map(lane=>lane.dataset.lane);
+      return {id:svg.id,active};
+    });
+    assert.equal(actual.id,id);
+    for (const flow of flows) assert(actual.active.includes(flow),id+' не показан путь '+flow+' ('+actual.active+')');
+  };
   await open('');
   await pick('new');
   await pick('lesson');
@@ -43,16 +62,20 @@ async function checkWelcome(browser) {
     assert.equal(await page.locator('.obMeta b').textContent(),label);
     await pick('next');
     await pick('back');
-    for (let i=1;i<=6;i++) {
-      assert.equal(await page.locator('.obMeta span').textContent(),i+' из 6');
+    for (let i=1;i<=9;i++) {
+      assert.equal(await page.locator('.obMeta span').textContent(),i+' из 9');
       for (const [width,height] of [[320,568],[844,390],[1024,540],[1360,820],[390,844]]) {
         await page.setViewportSize({width,height});
         await frame();
         const problem = await page.evaluate(i => {
           const box = s => document.querySelector(s).getBoundingClientRect();
-          const ring=box('#obRing'), card=box('#obCard');
-          const target=box(['#panel [data-valve]','#gbar,.kMeters','#tabs','.dsPaper,.kUnder','#trBar .trControls','#dsStudy>summary'][i-1]);
+          const ring=box('#obRing,#obScene'),card=box('#obCard');
+          const target=box(['#panel [data-valve]','#gbar,.kMeters','#tabs','.dsPaper,.kUnder','#obDiagram','#trBar .trControls','#fxButton','#obFields','#obFields'][i-1]);
           if (card.top<0||card.left<0||card.right>innerWidth+1||card.bottom>innerHeight+1) return 'подсказка за экраном';
+          if (ring.top<0||ring.left<0||ring.right>innerWidth+1||ring.bottom>innerHeight+1||!target.height) return 'пример за экраном';
+          for (const el of document.querySelectorAll('#obCard,#obScene,#obFields')) {
+            if (el.scrollWidth>el.clientWidth+1) return 'по горизонтали не помещается '+el.id;
+          }
           if (card.left<ring.right&&card.right>ring.left&&card.bottom>ring.top&&card.top<ring.bottom) return 'перекрыт элемент';
           if (target.left<ring.left-3||target.right>ring.right+3||target.top<ring.top-3||target.bottom>ring.bottom+3) return 'неверная подсветка';
           const next = box('[data-ob=next]');
@@ -61,10 +84,62 @@ async function checkWelcome(browser) {
         }, i);
         assert(!problem,label+' шаг '+i+' '+width+'×'+height+' '+problem);
       }
+      if(i===5){
+        if(mode==='km394'){
+          await map(0,'airSketch',['reservoir','via8','exit1','exit2']);
+          await map(1,'airSketch',['main','under','discharge']);
+        }else if(mode==='kvt254'){
+          await map(0,'kvDiagram',['power','cylinders']);
+          await map(1,'kvDiagram',['backTC','vent']);
+        }else{
+          await map(0,'kJoint',['apply','fill','toTC']);
+          await map(1,'airSketch',['reservoir','main','discharge']);
+          await map(2,'kvDiagram',['nipple','power','cylinders']);
+        }
+        await pick('back');
+        await pick('next');
+      }
+      if(i===8){
+        const preview=page.locator('#fxPreview');
+        const before=await preview.innerText();
+        await page.locator('#fxSelect').selectOption({index:1});
+        assert.notEqual(await preview.innerText(),before);
+        if(mode==='train'){
+          await page.locator('#fxEdge').selectOption('0');
+          assert.match(await preview.textContent(),/Локомотив/);
+        }
+        await demo('apply');
+        await demo('example');
+        const selected=await page.locator('#fxSelect').inputValue();
+        await demo('quiz');
+        await demo('study');
+        assert.equal(await page.locator('#fxSelect').inputValue(),selected);
+        if(mode==='train')assert.equal(await page.locator('#fxEdge').inputValue(),'0');
+      }
+      if(i===9){
+        const correct={km394:'check',kvt254:'seat',train:'both'}[mode];
+        await demo('random');
+        const guess=page.locator('#fxGuess'),result=page.locator('#fxResult');
+        await demo('guess');
+        assert.match(await result.innerText(),/выбери/i);
+        await guess.selectOption({index:1});
+        await demo('guess');
+        assert.match(await result.innerText(),/ещё раз/);
+        await guess.selectOption(correct);
+        await demo('guess');
+        assert.equal(await result.innerText(),'Верно!');
+        await demo('reveal');
+        assert.equal(await result.innerText(),await guess.locator('option:checked').innerText());
+        await demo('off');
+        await pick('back');
+        await demo('quiz');
+      }
       await pick('next');
     }
     await closed();
     assert.equal(await page.locator('#trTime').textContent(),'00:00,0');
+    assert.equal(await page.locator('#fxButton span').textContent(),'Неисправности');
+    assert.equal(await page.locator('#dsStudy[open],#obScene').count(),0);
     await open('');
     await closed();
     await open(mode);
@@ -73,13 +148,32 @@ async function checkWelcome(browser) {
   await page.reload();
   await frame();
   await closed();
-  await page.locator('[data-act=help]').first().dispatchEvent('click');
+  // Подсказки должны приостановить текущую задачу, сохраняя её в секрете.
+  const action = async id => {
+    await page.locator('[data-act="'+id+'"]').first().dispatchEvent('click');
+    await frame();
+  };
+  await action('fault-open');
+  await action('fault-quiz');
+  await action('fault-random');
+  await page.clock.runFor(720);
+  await action('lab-view2');
+  await action('help');
+  const before=await page.locator('#trTime').textContent();
   await pick('replay');
+  for(let i=1;i<9;i++)await pick('next');
+  await demo('random');
+  await demo('reveal');
+  assert.equal(await page.locator('#trTime').textContent(),before);
   await pick('skip');
   await closed();
+  assert.equal(await page.locator('#fxButton').getAttribute('data-mode'),'quiz');
+  await action('fault-open');
+  assert(await page.locator('#fxGuess').isVisible());
+  assert.equal(await page.locator('#fxResult').innerText(),'');
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('Знакомство. Урок, три независимых обзора, поворот экрана, повтор из справки');
+  console.log('Знакомство. Урок, три обзора, семь видов схем, изучение, пробная диагностика, поворот экрана и повтор');
 }
 
 
