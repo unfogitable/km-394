@@ -12,6 +12,77 @@ const {chromium} = require('playwright');
 const file = process.argv[2] || (fs.existsSync('dist/index.html') ? 'dist/index.html' : 'index.html');
 const url = pathToFileURL(path.resolve(file)).href;
 
+// Первое знакомство. Все переходы идут через настоящие кнопки и адреса.
+async function checkWelcome(browser) {
+  const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const start = new Date('2026-01-01T10:00:00Z');
+  await page.clock.install({time:start});
+  await page.clock.pauseAt(new Date(+start+60000));
+  const frame = () => page.clock.runFor(96);
+  const open = async hash => {
+    await page.goto(url + (hash ? '#' + hash : ''));
+    await frame();
+  };
+  const pick = async id => {
+    const control = page.locator('[data-ob="'+id+'"]');
+    assert(await control.isVisible(), 'Нет кнопки подсказки '+id);
+    await control.dispatchEvent('click');
+    await frame();
+  };
+  const closed = async () => assert.equal(await page.locator('dialog[open]').count(),0);
+  await open('');
+  await pick('new');
+  await pick('lesson');
+  await page.waitForURL(url+'#intro');
+  assert(await page.locator('#dsIndex').isVisible());
+  await closed();
+  for (const [mode, label] of [['km394','КМ № 394'],['kvt254','КВТ № 254'],['train','КМ + КВТ']]) {
+    await open(mode);
+    assert.equal(await page.locator('.obMeta b').textContent(),label);
+    await pick('next');
+    await pick('back');
+    for (let i=1;i<=6;i++) {
+      assert.equal(await page.locator('.obMeta span').textContent(),i+' из 6');
+      for (const [width,height] of [[320,568],[844,390],[1024,540],[1360,820],[390,844]]) {
+        await page.setViewportSize({width,height});
+        await frame();
+        const problem = await page.evaluate(i => {
+          const box = s => document.querySelector(s).getBoundingClientRect();
+          const ring=box('#obRing'), card=box('#obCard');
+          const target=box(['#panel [data-valve]','#gbar,.kMeters','#tabs','.dsPaper,.kUnder','#trBar .trControls','#dsStudy>summary'][i-1]);
+          if (card.top<0||card.left<0||card.right>innerWidth+1||card.bottom>innerHeight+1) return 'подсказка за экраном';
+          if (card.left<ring.right&&card.right>ring.left&&card.bottom>ring.top&&card.top<ring.bottom) return 'перекрыт элемент';
+          if (target.left<ring.left-3||target.right>ring.right+3||target.top<ring.top-3||target.bottom>ring.bottom+3) return 'неверная подсветка';
+          const next = box('[data-ob=next]');
+          if (!document.elementFromPoint(next.x+next.width/2,next.y+next.height/2)?.closest('[data-ob=next]')) return 'нельзя продолжить';
+          return '';
+        }, i);
+        assert(!problem,label+' шаг '+i+' '+width+'×'+height+' '+problem);
+      }
+      await pick('next');
+    }
+    await closed();
+    assert.equal(await page.locator('#trTime').textContent(),'00:00,0');
+    await open('');
+    await closed();
+    await open(mode);
+    await closed();
+  }
+  await page.reload();
+  await frame();
+  await closed();
+  await page.locator('[data-act=help]').first().dispatchEvent('click');
+  await pick('replay');
+  await pick('skip');
+  await closed();
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Знакомство. Урок, три независимых обзора, поворот экрана, повтор из справки');
+}
+
+
 async function check(browser) {
   const page = await browser.newPage({
     viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true
@@ -60,6 +131,14 @@ async function check(browser) {
   };
 
   await open('km394');
+  const returning = page.locator('[data-ob=returning]');
+  assert(await returning.isVisible());
+  await returning.dispatchEvent('click');
+  assert(!await el('modal').isVisible());
+  await page.reload();
+  await run(128);
+  assert(!await el('modal').isVisible());
+  console.log('Знакомство. Прямая ссылка, опытный пользователь и перезагрузка');
   for (const [i, initial] of [5,0,3.5,6].entries()) {
     await press('init', 'start' + i, 'pos1');
     await run(512);
@@ -158,6 +237,6 @@ async function check(browser) {
 (async () => {
   const options = process.env.CHROMIUM_PATH ? {executablePath: process.env.CHROMIUM_PATH} : {};
   const browser = await chromium.launch(options);
-  try { await check(browser); } finally { await browser.close(); }
+  try { await checkWelcome(browser); await check(browser); } finally { await browser.close(); }
 })().catch(err => {console.error(err); process.exitCode = 1;});
 

@@ -2021,6 +2021,69 @@ button.dsChoose{display:grid;grid-template-columns:1fr 22px;gap:0;align-items:ce
  #trScreen #trEnd svg{display:none}
  #trScreen #trSteps button{padding-inline:4px}
 }
+
+/* Только знакомство. Обычная «Справка» и управление остаются прежними. */
+#modal.ob[open]{
+ position:fixed;inset:0;margin:0;width:100%;height:100vh;height:100dvh;
+ max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;
+ background:transparent;box-shadow:none;overscroll-behavior:none
+}
+#modal.ob::backdrop{background:transparent;backdrop-filter:none}
+#modal.ob #content{
+ position:relative;width:100%;height:100%;overflow:hidden;
+ padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
+}
+.obShade{
+ position:absolute;inset:0;display:grid;place-items:center;
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+ grid-template-rows:minmax(0,1fr);background:#10244488;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)
+}
+.obWelcome,#obCard{background:white;box-shadow:0 12px 50px #10244436;overflow:auto;overscroll-behavior:contain}
+.obWelcome{width:min(414px,100%);max-height:100%;border-radius:23px}
+.obArt{overflow:hidden;background:linear-gradient(#d7ebff,#eff8ff);aspect-ratio:2.78}
+.obArt .dsLandscape{display:block;position:static;width:100%;height:auto;margin:-3.8% 0 0;float:none;mask-image:none}
+.obBody{padding:22px clamp(18px,5vw,26px) 25px}
+.obCaption,.obMeta{display:flex;align-items:center;color:#1b55c9;font-size:.84rem;font-weight:650;gap:7px}
+#modal.ob #obTitle{line-height:1.2;color:#132847;font-weight:750;letter-spacing:-.037em;margin:10px 0 0}
+#modal.ob .obBody #obTitle{font-size:clamp(1.34rem,5.9vw,1.66rem)}
+#modal.ob .obBody #obText{margin:9px 0 21px;font-size:.97rem;line-height:1.48}
+#modal.ob .obBody button{width:100%;min-height:47px;font-size:.95rem;font-weight:640;border-radius:12px}
+.obBody button+button{margin-top:9px}
+.obReplay{margin:16px 0 4px;min-height:44px}
+#obRing{
+ position:absolute;pointer-events:none;box-shadow:0 0 0 220vmax #0f2445a8;
+ border:2px solid #91c6ff;outline:1px solid #28599b;border-radius:13px
+}
+#obCard{position:absolute;padding:17px 18px 14px;border-radius:18px}
+.obMeta{justify-content:space-between;font-size:.8rem}
+.obMeta b{font-weight:720}
+.obMeta span{color:#5a6e89;font-weight:550;font-variant-numeric:tabular-nums}
+.obTrack{display:flex;gap:4px;margin:9px 0 14px}
+.obTrack i{flex:1;background:#e4ebf6;height:4px;border-radius:2px}
+.obTrack i.on{background:#2863dc}
+#modal.ob #obCard #obTitle{font-size:1.16rem}
+#modal.ob #obCard #obText{margin:7px 0 13px;font-size:.91rem;line-height:1.43;color:#435875}
+.obFoot{display:flex;gap:7px;align-items:center}
+#modal.ob .obFoot button{min-height:42px;padding:8px 11px;gap:5px;font-weight:630}
+#modal.ob .obFoot [data-ob=skip]{padding-inline:3px;margin-right:auto;color:#536783;font-size:.84rem}
+#modal.ob .obFoot [data-ob=back]{padding-inline:10px}
+#modal.ob .obFoot [data-ob=back] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:360px),(max-height:490px){
+ #modal.ob #obCard{padding:12px 13px}
+ #modal.ob #obCard #obText{font-size:.865rem;margin-bottom:9px}
+ #modal.ob #obCard #obTitle{font-size:1.06rem}
+ #modal.ob .obFoot button{padding:7px;min-height:39px;font-size:.84rem}
+ #modal.ob .obFoot [data-ob=skip]{font-size:.79rem}
+ .obFoot{gap:4px}
+ .obTrack{margin:7px 0 9px}
+}
+@media(max-height:520px){
+ .obArt{display:none}
+ .obBody{padding:15px 19px}
+ #modal.ob .obBody #obTitle{font-size:1.3rem;margin-top:6px}
+ #modal.ob .obBody #obText{margin:6px 0 12px;font-size:.89rem}
+ #modal.ob .obBody button{min-height:41px;padding:8px}
+}
 </style></head>
 <body>
 <header>
@@ -6647,6 +6710,11 @@ function labClean(){
 function labRoute(){
  const hash=location.hash.slice(1);
  if(labActive===hash&&labActive!=='')return;
+ onboarding.leave();
+ renderLabRoute(hash);
+ onboarding.enter(hash)
+}
+function renderLabRoute(hash){
  // Урок и совместная работа используют одну страницу, но разные записи.
  // Восстанавливаем последний кадр до смены модели и удаления её панели.
  endDetentPress(true);historyView.stop();
@@ -6683,7 +6751,7 @@ function labShow(p){
  labLive()
 }
 function labHelp(){
- openDialog('Как устроен тренажёр',`<p>Начни с первого занятия или открой нужный кран. В свободной практике модель ждёт первого нажатия на римскую цифру или «Пуск». Значок поезда вверху возвращает в меню.</p><p>Открой подсказку под таймером, чтобы проследить путь воздуха. В «Занятиях» собраны примеры и неисправности. В «Настройках» можно выбрать состав или задать команду ВР для КВТ. Кнопка «Графики» открывает запись с перемоткой.</p>
+ openDialog('Как устроен тренажёр',onboarding.replayButton()+`<p>Начни с первого занятия или открой нужный кран. В свободной практике модель ждёт первого нажатия на римскую цифру или «Пуск». Значок поезда вверху возвращает в меню.</p><p>Открой подсказку под таймером, чтобы проследить путь воздуха. В «Занятиях» собраны примеры и неисправности. В «Настройках» можно выбрать состав или задать команду ВР для КВТ. Кнопка «Графики» открывает запись с перемоткой.</p>
  <h3>КВТ № 254</h3><p>Выбери положение нажатием на римскую цифру в ряду кнопок или на шкале. По самой ручке можно прокручивать страницу. III–VI задают ступени независимого торможения. Во II кран повторяет команду ВР. Кнопку I удерживай для отпуска локомотива. При отпускании она вернётся во II. В отдельном режиме сдвигай ползунок ВР для имитации автоматического тормоза.</p>
  <p>Нажми «По шагам», чтобы сравнить отдельные этапы. Стрелки у поршня показывают направление хода. На разрезе КВТ синим показана ПМ, красным — управляющий воздух от ВР, зелёным — воздух в ТЦ и на выпуске из них. Чем выше давление, тем насыщеннее цвет. В положении I красная стрелка у буфера показывает выпуск через отпускной клапан № 30. Когда выпуск заканчивается, остаётся контур стрелки. Цветные движущиеся стрелки показывают текущий поток воздуха. На паузе они останавливаются. В меню «Вид схемы» пункт «Ручка и нажимной стакан» показывает поворот сверху и сжатие пружины в разрезе. В свободном режиме на крупном плане тоже можно нажимать на римские цифры. «Канал КДО и ниппель» увеличивает ниппель и управляющую ветвь. «Клапан и полый хвостовик» показывает оба седла и выход через полый хвостовик. Нажми на выноску для пояснения.</p>
  <h3>Разборка и стенд</h3><p>Вращай модель пальцем, масштабируй двумя. Нажми на оранжевый узел для выполнения шага. На стенде есть поиск по номерам и названиям. Нажми на деталь или её подпись. Рамка выделяет выбранную деталь, кнопка «Крупнее» открывает фрагмент снимка. Размеры и взаимные перемещения в 3D приближённые. Разборка следует учебной карте. Фиксатор, буфер и стакан показаны подробнее по плакату. Запрессованные втулки остаются в корпусе. Регулировочный винт с контргайкой остаётся на стакане.</p>
@@ -8470,13 +8538,262 @@ const desk=(()=>{
    return
   }
  }
- return {arm,start,init,leave,home,overview,paintConsist,showOverview:l=>training()||(!fullMap&&!l.s.fault),groups,mount,status,cmd,begin,lessonPanel,training,tryStep,afterAdvance,
+ return {arm,start,init,leave,home,landscape,overview,paintConsist,showOverview:l=>training()||(!fullMap&&!l.s.fault),groups,mount,status,cmd,begin,lessonPanel,training,tryStep,afterAdvance,
   play:x=>ready.delete(x)}
+})();
+
+// Знакомство с тренажёром. Состояние урока и состояния трёх подсказок независимы.
+const onboarding=(()=>{
+ const visit='km394.visit.v1',key=mode=>'km394.guide.v1.'+mode;
+ const memory=new Map();
+ function read(name){
+  if(memory.has(name))return memory.get(name);
+  for(const area of ['localStorage','sessionStorage']){
+   try{const value=window[area].getItem(name);if(value)return value}catch{}
+  }
+ }
+ function save(name,value){
+  memory.set(name,value);
+  for(const area of ['localStorage','sessionStorage']){
+   try{window[area].setItem(name,value);break}catch{}
+  }
+ }
+ const names=new Map([['km394','КМ № 394'],['kvt254','КВТ № 254'],['train','КМ + КВТ']]);
+ const controls='#panel [data-valve]';
+ function instructions(mode){
+  const km=mode==='km394',kv=mode==='kvt254';
+  const handle=km?
+   ['Ручка крана машиниста','Положение выбирают римской цифрой. V начинает торможение, IV удерживает давление, II отпускает тормоза.']:
+   kv?['Тормоз локомотива','Кнопки III–VI задают четыре ступени торможения. Для отпуска без команды воздухораспределителя выбери II.']:
+   ['Две ручки в одном поезде','Верхний ряд управляет тормозами поезда. Нижний позволяет отдельно затормозить локомотив. Положение выбирают римской цифрой.'];
+  const meters=km?
+   ['Сравни УР и ТМ','УР показывает давление в уравнительном резервуаре, ТМ — в тормозной магистрали у крана. Проследи, как меняются оба значения.']:
+   kv?['Сравни ВР и ТЦ','ВР показывает команду воздухораспределителя, ТЦ — давление в цилиндрах локомотива. Нажми на прибор для пояснения.']:
+   ['Показания приборов','Нажми на прибор, чтобы узнать его назначение. На вкладке «Поезд» сравни давление в тормозных цилиндрах локомотива и вагонов.'];
+  const tabs=km||kv?
+   ['Три вида крана','В «Работе» следи за воздухом. В «Разборке» снимай подсвеченные детали по порядку. На «Стенде» нажми на деталь, чтобы рассмотреть её.']:
+   ['Меняй вид без сброса','«Поезд» показывает состав. Нажми «КМ № 394» или «КВТ № 254», чтобы увидеть схему крана с теми же давлениями.'];
+  const detail=km?(worktab===0?
+   ['.dsPaper','Увеличь схему','Кнопка «Увеличить» разворачивает схему на весь экран. Положение ручки можно менять кнопками под схемой.']:
+   ['#worktabs','Выбери вид','Здесь можно рассмотреть золотник, зазоры и 3D-модель. Чтобы вернуться к движению воздуха, нажми «Пневмосхема».']):
+   kv?['.kUnder','Рассмотри механизм','Нажми «Вид схемы» и выбери, например, «Канал КДО и ниппель». Кнопка с лупой меняет масштаб.']:
+   lab.view===0?['.kUnder','Давление по составу','Кнопка «По вагонам» открывает таблицу. В ней можно сравнить показания в начале и конце состава.']:
+   ['.kUnder','Рассмотри кран','Кнопкой с лупой увеличь схему. На вкладке «Поезд» нажми «По вагонам» для сравнения показаний.'];
+  return [
+   [controls,...handle],
+   [km?'#gbar':'.kMeters',...meters],
+   ['#tabs',...tabs],detail,
+   ['#trBar .trControls','Управляй временем','«Пуск» запускает модель, «Пауза» останавливает. Нажми на скорость, чтобы её изменить. В «Графиках» можно перемотать запись.'],
+   ['#dsStudy>summary,#dsOptions>summary','Занятия и настройки',km?
+    'В «Занятиях» разбери движение воздуха по шагам. В «Настройках» выбери состав и начальное давление.':
+    kv?'В «Занятиях» открой примеры. Чтобы увидеть работу повторителя, выбери II и задай команду от ВР в «Настройках».':
+    'В «Настройках» выбери состав и число вагонов. В «Занятиях» открой «Неисправности», чтобы разобрать разрыв рукавов.']
+  ]
+ }
+ let route='',screen='',steps=[],index=0,origin,frame=0;
+ function button(id,text,style=''){
+  return `<button type="button" class="${style}" data-ob="${id}">${text}</button>`
+ }
+ function replayButton(){
+  return names.has(route)&&[1,4,6].includes(page)&&!guide&&!labSeq&&!document.body.classList.contains('trOpen')?
+   button('replay',ic('Lightbulb',18)+'Показать подсказки по управлению','lite obReplay'):''
+ }
+ function show(kind,body,focus){
+  screen=kind;
+  modal.classList.remove('wideDoc');
+  modal.classList.add('ob');
+  modal.setAttribute('aria-labelledby','obTitle');
+  modal.setAttribute('aria-describedby','obText');
+  $('content').innerHTML=body;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  if(kind==='tour'){place();schedule()}
+  modal.querySelector('[data-ob="'+focus+'"]')?.focus({preventScroll:true})
+ }
+ function welcome(invite=false){
+  const title=invite?'Как тормозит поезд?':'Ты здесь впервые?';
+  const note=invite?'За три шага попробуешь торможение, перекрышу и отпуск. Урок всегда доступен на главной странице.':'Для новичков есть мини-урок о тормозах и подсказки в каждом режиме.';
+  const go=names.has(route)?'Перейти к режиму «'+names.get(route)+'»':'Выбрать режим';
+  show(invite?'invite':'ask',`<div class="obShade"><section class="obWelcome">
+   <div class="obArt">${desk.landscape()}</div>
+   <div class="obBody">
+    <div class="obCaption">${invite?ic('GraduationCap',18)+'Мини-урок · 3 шага':ic('TrainFront',17)+'Тормоза поезда'}</div>
+    <h2 id="obTitle">${title}</h2><p id="obText">${note}</p>
+    ${invite?button('lesson',ic('Play',17)+'Начать мини-урок','primary')+button('practice',go,'border'):
+     button('new','Я здесь впервые'+ic('ArrowRight',18),'primary')+button('returning','Уже пользовался','border')}
+   </div></section></div>`,invite?'lesson':'new')
+ }
+ function step(){
+  const [,title,note]=steps[index],last=index===steps.length-1;
+  show('tour',`<div id="obRing" aria-hidden="true"></div>
+   <section id="obCard">
+    <div class="obMeta"><b>${names.get(route)}</b><span>${index+1} из ${steps.length}</span></div>
+    <div class="obTrack" aria-hidden="true">${steps.map((_,n)=>'<i'+(n<=index?' class="on"':'')+'></i>').join('')}</div>
+    <div aria-live="polite" aria-atomic="true"><h2 id="obTitle">${title}</h2><p id="obText">${note}</p></div>
+    <div class="obFoot">${button('skip','Пропустить')}
+     ${index?button('back',ic('ChevronLeft',19)+'<span>Назад</span>','border'):''}
+     ${button('next',last?'Готово'+ic('Check',17):'Далее'+ic('ArrowRight',16),'primary')}
+    </div>
+   </section>`,'next')
+ }
+ function start(){
+  historyView.sync();
+  const host=document.querySelector('#panel .dsPanel');
+  if(!host)return;
+  origin={host,panel:host.scrollTop,top:window.scrollY,diagram:$('workstage').scrollTop};
+  steps=instructions(route).filter(([query])=>visible(query).length);
+  index=0;
+  if(steps.length)step()
+ }
+ function leave(){
+  if(!screen)return;
+  screen='';
+  cancelAnimationFrame(frame);
+  modal.close();
+  modal.classList.remove('ob');
+  modal.removeAttribute('aria-labelledby');
+  modal.removeAttribute('aria-describedby');
+  $('content').replaceChildren();
+  if(origin){
+   origin.host.scrollTop=origin.panel;
+   $('workstage').scrollTop=origin.diagram;
+   window.scrollTo({top:origin.top,behavior:'instant'});
+   origin=null
+  }
+  steps=[]
+ }
+ function enter(hash){
+  route=hash;
+  const who=read(visit);
+  if(!who)welcome();
+  else if(who==='new'&&names.has(route)&&!read(key(route)))start()
+ }
+ function finish(result){
+  save(key(route),result);
+  leave()
+ }
+ function choose(id){
+  if(id==='replay'){start();return}
+  if(id==='new'||id==='returning'){
+   save(visit,id);
+   if(id==='new'&&route!=='intro')welcome(true);
+   else leave();
+   return
+  }
+  if(id==='lesson'){leave();labGo('intro');return}
+  if(id==='practice'){leave();enter(route);return}
+  if(id==='next'){if(++index<steps.length)step();else finish('done')}
+  if(id==='back'&&index){index--;step()}
+  if(id==='skip')finish('skipped')
+ }
+ modal.addEventListener('click',e=>{
+  const id=e.target.closest('[data-ob]')?.dataset.ob;
+  if(!id)return;
+  e.stopPropagation();
+  choose(id)
+ });
+ modal.addEventListener('cancel',e=>{
+  if(!screen)return;
+  e.preventDefault();
+  if(screen==='tour')finish('skipped');
+  else if(screen==='invite')choose('practice');
+  else{memory.set(visit,'dismissed');leave()}
+ });
+
+ // Координаты берём у настоящих кнопок. На телефоне ряды I–VI закреплены,
+ // а панель с таймером прокручивается вместе со страницей или внутри неё.
+ const visible=query=>Array.from(document.querySelectorAll(query)).filter(el=>el.getClientRects().length&&el.getBoundingClientRect().width);
+ function bounds(elements){
+  const boxes=elements.map(el=>el.getBoundingClientRect());
+  return {
+   left:Math.min(...boxes.map(b=>b.left)),right:Math.max(...boxes.map(b=>b.right)),
+   top:Math.min(...boxes.map(b=>b.top)),bottom:Math.max(...boxes.map(b=>b.bottom))
+  }
+ }
+ function reveal(elements,query){
+  const host=origin.host;
+  if(!host.contains(elements[0])){
+   if(window.scrollY)window.scrollTo({top:0,behavior:'instant'});
+   const diagram=$('workstage');
+   if(diagram.contains(elements[0])){
+    // У схемы КМ на невысоких экранах своя прокрутка под вкладками.
+    const box=bounds(elements),viewport=diagram.getBoundingClientRect();
+    const start=Math.max(viewport.top,$('worktabs').getBoundingClientRect().bottom);
+    if(box.bottom>viewport.bottom-4)diagram.scrollTop+=box.bottom-viewport.bottom+4;
+    else if(box.top<start+4)diagram.scrollTop+=box.top-start-4
+   }
+   return
+  }
+  const pinned=el=>['fixed','sticky'].includes(getComputedStyle(el).position);
+  if(query===controls&&elements.every(pinned))return;
+  const internal=host.scrollHeight>host.clientHeight&&['auto','scroll'].includes(getComputedStyle(host).overflowY);
+  const zone=host.getBoundingClientRect(),stage=$('stage');
+  const top=internal?Math.max(0,zone.top):pinned(stage)?stage.getBoundingClientRect().height:0;
+  let bottom=internal?Math.min(zone.bottom,innerHeight):innerHeight;
+  const buttons=visible(controls).filter(pinned);
+  if(query!==controls&&buttons.length)bottom=Math.min(bottom,bounds(buttons).top);
+  const box=bounds(elements);
+  if(box.top<top||box.bottom>bottom){
+   const shift=(box.top+box.bottom-top-bottom)/2;
+   if(internal)host.scrollTop+=shift;
+   else window.scrollBy({top:shift,behavior:'instant'})
+  }
+ }
+ function place(){
+  if(screen!=='tour')return;
+  const query=steps[index][0],elements=visible(query);
+  const ring=$('obRing'),card=$('obCard'),w=modal.clientWidth,h=modal.clientHeight;
+  if(!elements.length||!w||!h)return;
+  reveal(elements,query);
+  const b=bounds(elements);
+  const x=Math.max(2,b.left-4),y=Math.max(2,b.top-4),r=Math.min(w-2,b.right+4),d=Math.min(h-2,b.bottom+4);
+  const px=n=>Math.round(n)+'px';
+  Object.assign(ring.style,{left:px(x),top:px(y),width:px(r-x),height:px(d-y)});
+  const safe=getComputedStyle($('content'));
+  const left=parseFloat(safe.paddingLeft),right=w-parseFloat(safe.paddingRight);
+  const top=parseFloat(safe.paddingTop),bottom=h-parseFloat(safe.paddingBottom);
+  const gap=12,above=y-top-gap,below=bottom-d-gap,side=Math.max(x-left,right-r)-gap;
+  let width=Math.min(354,right-left),maxHeight=bottom-top;
+  card.style.width=px(width);
+  card.style.maxHeight=px(maxHeight);
+  let cx,cy;
+  if(Math.max(above,below)<card.scrollHeight&&side>=236){
+   width=Math.min(width,side);
+   card.style.width=px(width);
+   cx=x-left>right-r?x-gap-width:r+gap;
+   cy=(y+d-card.offsetHeight)/2
+  }else{
+   maxHeight=Math.max(above,below,96);
+   card.style.maxHeight=px(maxHeight);
+   cx=(x+r-width)/2;
+   cy=below>=above?d+gap:y-gap-card.offsetHeight
+  }
+  card.style.left=px(Math.max(left,Math.min(cx,right-width)));
+  card.style.top=px(Math.max(top,Math.min(cy,bottom-card.offsetHeight)))
+ }
+ function schedule(){
+  if(screen!=='tour')return;
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(place)
+ }
+ // При повороте экрана обновляем координаты до следующей отрисовки.
+ window.addEventListener('resize',place);
+ window.visualViewport?.addEventListener('resize',schedule);
+ if(window.ResizeObserver){
+  const layout=new ResizeObserver(place);
+  layout.observe(modal);layout.observe($('stage'));layout.observe($('panel'))
+ }
+ document.fonts?.addEventListener('loadingdone',schedule);
+ // Не даём колесу под подсказкой сдвинуть экран относительно подсветки.
+ for(const event of ['wheel','touchmove'])modal.addEventListener(event,e=>{
+  if(screen&&e.cancelable&&!e.ctrlKey&&!(e.touches?.length>1)&&!e.target.closest('#obCard,.obWelcome'))e.preventDefault()
+ },{passive:false});
+ return {enter,leave,replayButton}
 })();
 
 
 function help(){
- openDialog('Как пользоваться',`<p>Модель начнёт работать, когда ты выберешь положение или нажмёшь «Пуск». Открой подсказку под таймером, чтобы проследить путь воздуха. В «Занятиях» доступны пошаговый разбор пневмосхемы и неисправности. Перемотка находится в «Графиках».</p>
+ openDialog('Как пользоваться',onboarding.replayButton()+`<p>Модель начнёт работать, когда ты выберешь положение или нажмёшь «Пуск». Открой подсказку под таймером, чтобы проследить путь воздуха. В «Занятиях» доступны пошаговый разбор пневмосхемы и неисправности. Перемотка находится в «Графиках».</p>
  <h3>Стенд</h3><p>Вкладка «Разрез · 46» показывает номера с цветного плаката. Нажми на номер или введи его в поиске. Для несъёмного элемента можно открыть в 3D деталь, в которой он находится. Во вкладке «Фото деталей» нажми на деталь или выбери её название в списке. Кнопка «Осмотреть в 3D» откроет её отдельно. Указаны подписи со стенда и принятые в учебниках названия.</p>
  <h3>Разборка и сборка</h3><p>Вращай модель мышью или пальцем. Для масштаба используй колесо или два пальца. Сдвигай вид двумя пальцами или мышью с Shift. Кнопка с рамкой возвращает исходный ракурс.</p>
  <p>Нажми на оранжевую деталь или её подпись, чтобы выполнить шаг. Гайки можно снять по одной. Кнопка в уроке снимает весь оставшийся крепёж этого шага. Нажатие на другую деталь откроет её отдельно. Для скрытых деталей используй разрез или каталог. При сборке устанавливаемый узел показан перед своим местом.</p>
