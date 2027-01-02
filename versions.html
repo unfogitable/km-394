@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fe">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; frame-src 'self' https://unfogitable.github.io; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Тормоза поезда · Выбор версии</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fe;display:flex;flex-direction:column;height:100vh;height:100dvh;color:#152842;font:600 14px system-ui}
+nav{display:flex;gap:12px;align-items:center;justify-content:center;padding:max(env(safe-area-inset-top),5px) max(env(safe-area-inset-right),6px) 5px max(env(safe-area-inset-left),6px);border-bottom:1px solid #d5deec}
+div{display:flex;border-radius:12px;padding:3px;background:#e4ecfc}
+a{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1547a6;min-height:40px;padding:0 15px;border-radius:9px}
+a[aria-current]{background:#2059d7;color:white}
+iframe{flex:1;min-height:0;border:0;width:100%;background:white}
+a:focus-visible{outline:3px solid #c36c05;outline-offset:2px}
+@media(max-width:600px),(max-height:480px){strong{display:none}nav{gap:4px}a{padding:0 11px}body{font-size:13px}}
+</style>
+</head>
+<body>
+<nav aria-label="Версия тренажёра"><strong>Тормоза поезда</strong>
+<div><a href="?original" id="original">Original</a><a href="?blood" id="blood">Blood</a></div>
+<a id="direct" href="https://unfogitable.github.io/km-394/" title="Открыть без панели выбора">На весь экран ↗</a></nav>
+<iframe title="Тренажёр тормозного оборудования" allowfullscreen></iframe>
+<script>
+const original=new URLSearchParams(location.search).has('original');
+const name=original?'original':'blood';
+const link=original?'https://unfogitable.github.io/km-394/':location.pathname.endsWith('/km-394-blood/versions.html')?'./':'./blood.html';
+document.getElementById(name).setAttribute('aria-current','page');
+document.title+=' · '+(original?'Original':'Blood');
+document.getElementById('direct').href=link;
+document.querySelector('iframe').src=link;
+</script>
+</body></html>

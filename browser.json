@@ -1,0 +1,211 @@
+{
+  "version": "143.0.7499.0",
+  "summary": [
+    {
+      "mobile": false,
+      "file": "index.html",
+      "readyMs": 862.1499999999651,
+      "trainFps": 59.79392534966482,
+      "heapMiB": 18.179332733154297,
+      "rssMiB": 197.89453125,
+      "spinFps": 2.590208443563472
+    },
+    {
+      "mobile": false,
+      "file": "blood.html",
+      "readyMs": 734.5499999999884,
+      "trainFps": 59.79598589581589,
+      "heapMiB": 14.32967758178711,
+      "rssMiB": 206.4296875,
+      "spinFps": 2.54021507607112
+    },
+    {
+      "mobile": true,
+      "file": "index.html",
+      "readyMs": 2080.0999999999767,
+      "trainFps": 58.761440350699374,
+      "heapMiB": 18.231727600097656,
+      "rssMiB": 201.087890625,
+      "spinFps": 2.427910815301002
+    },
+    {
+      "mobile": true,
+      "file": "blood.html",
+      "readyMs": 1447.7000000000116,
+      "trainFps": 58.14194082350507,
+      "heapMiB": 14.527158737182617,
+      "rssMiB": 202.30078125,
+      "spinFps": 1.7317553167242965
+    }
+  ],
+  "runs": [
+    {
+      "round": 0,
+      "file": "index.html",
+      "mobile": false,
+      "readyMs": 1070.5999999999767,
+      "trainFps": 59.587850699329636,
+      "heapMiB": 18.054630279541016,
+      "renderers": 1,
+      "rssMiB": 199.54296875,
+      "spinFps": 2.709712383385592
+    },
+    {
+      "round": 0,
+      "file": "blood.html",
+      "mobile": false,
+      "readyMs": 793.2999999999302,
+      "trainFps": 60.00165521807497,
+      "heapMiB": 14.029499053955078,
+      "renderers": 1,
+      "rssMiB": 210.4609375,
+      "spinFps": 2.7273966998499932
+    },
+    {
+      "round": 0,
+      "file": "index.html",
+      "mobile": true,
+      "readyMs": 2431.5999999999767,
+      "trainFps": 59.587850699329636,
+      "heapMiB": 18.08626937866211,
+      "renderers": 1,
+      "rssMiB": 199.33984375,
+      "spinFps": 3.0000750018750466
+    },
+    {
+      "round": 0,
+      "file": "blood.html",
+      "mobile": true,
+      "readyMs": 1462,
+      "trainFps": 58.76024166183895,
+      "heapMiB": 14.574413299560547,
+      "renderers": 1,
+      "rssMiB": 202.0546875,
+      "spinFps": 1.863446630888491
+    },
+    {
+      "round": 1,
+      "file": "blood.html",
+      "mobile": false,
+      "readyMs": 987.0999999999767,
+      "trainFps": 60.00165521807497,
+      "heapMiB": 14.340389251708984,
+      "renderers": 1,
+      "rssMiB": 207.43359375,
+      "spinFps": 2.3530334522922463
+    },
+    {
+      "round": 1,
+      "file": "index.html",
+      "mobile": false,
+      "readyMs": 958.5999999999767,
+      "trainFps": 60.00165521807499,
+      "heapMiB": 18.13405990600586,
+      "renderers": 1,
+      "rssMiB": 196.75390625,
+      "spinFps": 2.4707045037413518
+    },
+    {
+      "round": 1,
+      "file": "blood.html",
+      "mobile": true,
+      "readyMs": 1433.4000000000233,
+      "trainFps": 57.91666666666666,
+      "heapMiB": 14.495071411132812,
+      "renderers": 1,
+      "rssMiB": 201.5234375,
+      "spinFps": 1.600064002560102
+    },
+    {
+      "round": 1,
+      "file": "index.html",
+      "mobile": true,
+      "readyMs": 2192.9000000000233,
+      "trainFps": 56.691219068112225,
+      "heapMiB": 18.377185821533203,
+      "renderers": 1,
+      "rssMiB": 201.44140625,
+      "spinFps": 1.8557466287269575
+    },
+    {
+      "round": 2,
+      "file": "index.html",
+      "mobile": false,
+      "readyMs": 709.3000000000466,
+      "trainFps": 58.76267328781295,
+      "heapMiB": 19.23096466064453,
+      "renderers": 1,
+      "rssMiB": 198.265625
+    },
+    {
+      "round": 2,
+      "file": "blood.html",
+      "mobile": false,
+      "readyMs": 675.8000000000466,
+      "trainFps": 59.5903165735568,
+      "heapMiB": 14.465137481689453,
+      "renderers": 1,
+      "rssMiB": 205.42578125
+    },
+    {
+      "round": 2,
+      "file": "index.html",
+      "mobile": true,
+      "readyMs": 1909.6999999999534,
+      "trainFps": 57.935030002069105,
+      "heapMiB": 19.205364227294922,
+      "renderers": 1,
+      "rssMiB": 201.1015625
+    },
+    {
+      "round": 2,
+      "file": "blood.html",
+      "mobile": true,
+      "readyMs": 1801.3000000000466,
+      "trainFps": 58.34885164494102,
+      "heapMiB": 14.491310119628906,
+      "renderers": 1,
+      "rssMiB": 202.546875
+    },
+    {
+      "round": 3,
+      "file": "blood.html",
+      "mobile": false,
+      "readyMs": 592.5,
+      "trainFps": 59.583333333333336,
+      "heapMiB": 14.318965911865234,
+      "renderers": 1,
+      "rssMiB": 205.32421875
+    },
+    {
+      "round": 3,
+      "file": "index.html",
+      "mobile": false,
+      "readyMs": 765.6999999999534,
+      "trainFps": 60,
+      "heapMiB": 18.224605560302734,
+      "renderers": 1,
+      "rssMiB": 197.5234375
+    },
+    {
+      "round": 3,
+      "file": "blood.html",
+      "mobile": true,
+      "readyMs": 1309.1999999999534,
+      "trainFps": 57.935030002069105,
+      "heapMiB": 14.559246063232422,
+      "renderers": 1,
+      "rssMiB": 202.57421875
+    },
+    {
+      "round": 3,
+      "file": "index.html",
+      "mobile": true,
+      "readyMs": 1967.2999999999302,
+      "trainFps": 60.00413821642873,
+      "heapMiB": 18.01082992553711,
+      "renderers": 1,
+      "rssMiB": 201.07421875
+    }
+  ]
+}

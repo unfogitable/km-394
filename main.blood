@@ -1,0 +1,847 @@
+namespace brake
+
+// ABI v1. Binary64, 120 wagons plus locomotive sensor in slot 120.
+@repr(C)
+pub struct State {
+    // head
+    pos: f64,
+    pm: f64,
+    ur: f64,
+    over: f64,
+    tm: f64,
+    elapsed: f64,
+    signal: f64,
+    stab_space: f64,
+    stab_lift: f64,
+    delta: f64,
+    dir: f64,
+    travel: f64,
+    ready: f64,
+    pipe_direction: f64,
+    ur_direction: f64,
+    leak: f64,
+    charge_return: f64,
+    feed: f64,
+    breath: f64,
+    reverse: f64,
+    rec: f64,
+    stab: f64,
+    // lab
+    pair: f64,
+    h: f64,
+    step: f64,
+    pilot: f64,
+    rising: f64,
+    last_v_r: f64,
+    prime: f64,
+    vr: f64,
+    request: f64,
+    kdo: f64,
+    tc: f64,
+    isolated: f64,
+    switch38: f64,
+    relay: f64,
+    command: f64,
+    source: f64,
+    ex: f64,
+    zr: f64,
+    applied: f64,
+    scheduled: f64,
+    hold: f64,
+    auto_i: f64,
+    vr_dir: f64,
+    show_return: f64,
+    return_hint: f64,
+    pause: f64,
+    shot: f64,
+    // train
+    mode: f64,
+    n: f64,
+    vol: f64,
+    max_step: f64,
+    ratio: f64,
+    rate: f64,
+    slope: f64,
+    first_limit: f64,
+    limit: f64,
+    phase: f64,
+    hop: f64,
+    until_hop: f64,
+    charging: f64,
+    braking: f64,
+    last_zr_in: f64,
+    last_tc_in: f64,
+    last_tc_out: f64,
+    // internal
+    fault: f64,
+    line: f64,
+    edge: f64,
+    split: f64,
+    left_out: f64,
+    right_out: f64,
+    since: f64,
+    burst: f64,
+    head: f64,
+    linked: f64,
+    lab_time: f64,
+    leaking: f64,
+    // mechanism
+    m_hand: f64,
+    m_move: f64,
+    m_drop: f64,
+    m_exhaust: f64,
+    m_seep: f64,
+    m_pending: f64,
+    m_seat: f64,
+    m_cup: f64,
+    m_feed: f64,
+    m_vent: f64,
+    m_from_v_r: f64,
+    m_bypass: f64,
+    m_port: f64,
+    m_through: f64,
+    m_draining: f64,
+    m_to_v_r: f64,
+    m_local: f64,
+    // channels
+    c_intake: f64,
+    c_rise: f64,
+    c_gr: f64,
+    c_a2: f64,
+    c_top: f64,
+    c_run16: f64,
+    c_direct: f64,
+    c_fill: f64,
+    c_pilot: f64,
+    c_red_out: f64,
+    c_sense: f64,
+    c_reservoir: f64,
+    c_bridge: f64,
+    c_stab: f64,
+    c_vent: f64,
+    c_check: f64,
+    c_main: f64,
+    c_under: f64,
+    c_seat: f64,
+    c_discharge: f64,
+    c_tap: f64,
+    c_via8: f64,
+    c_exit1: f64,
+    c_exit2: f64,
+    c_hard: f64,
+    c_up_vent: f64,
+    c_extra: f64,
+    c_leak: f64,
+    // joint
+    j_supply: f64,
+    j_ur_in: f64,
+    j_ur_out: f64,
+    j_recharge: f64,
+    j_reverse: f64,
+    j_apply: f64,
+    j_km_vent: f64,
+    j_fill: f64,
+    j_to_t_c: f64,
+    j_back_loco: f64,
+    j_to_at: f64,
+    j_loc_air: f64,
+    j_store: f64,
+    j_zr_control: f64,
+    j_couple: f64,
+    j_un_couple: f64,
+    j_vr_exhaust: f64,
+    j_local_air: f64,
+    j_to_kdo: f64,
+    j_from_kdo: f64,
+    j_to_wagon: f64,
+    j_wagonfill: f64,
+    j_wagon: f64,
+    j_wagon_t_c: f64,
+    j_wagon_release: f64,
+    j_car_at: f64,
+    j_head_forward: f64,
+    j_head_back: f64,
+    j_rear_forward: f64,
+    j_rear_back: f64,
+    // arrays
+    pipe: [f64; 121],
+    spare: [f64; 121],
+    flow: [f64; 121],
+    cylinder: [f64; 121],
+    reference: [f64; 121],
+    local_min: [f64; 121],
+    local_brake: [f64; 121],
+    base: [f64; 121],
+    wave: [f64; 121],
+    emergency: [f64; 121],
+    initial: [f64; 121],
+}
+fn lo(x: f64, y: f64) -> f64 { if x < y { x } else { y } }
+fn hi(x: f64, y: f64) -> f64 { if x > y { x } else { y } }
+fn min3(x: f64, y: f64, z: f64) -> f64 { lo(x, lo(y, z)) }
+fn bound(x: f64, lower: f64, upper: f64) -> f64 { lo(upper, hi(lower, x)) }
+fn flag(x: bool) -> f64 { if x { 1.0 } else { 0.0 } }
+fn abs(x: f64) -> f64 { std.f64.abs(x) }
+fn sign(x: f64) -> f64 { if x < 0.0 { -1.0 } else { flag(x > 0.0) } }
+fn approach(x: f64, goal: f64, d: f64) -> f64 { x + bound(goal - x, -d, d) }
+
+// Fault ids: 1 blocked G, 2 stabilizer, 3 UR loss, 4 piston, 5 check valve,
+// 6 nipple, 7 stuck shuttle, 8 seat, 9 TC loss, 10 train connection.
+fn valve(mut s: State, dt: f64) {
+    let i = s.pos
+    let dp = s.over - s.tm
+    let eps = 0.000001
+    s.delta = dp
+    s.reverse = flag(i == 2.0 && dp > eps && s.fault != 5.0)
+    s.stab = flag(i < 2.0 && s.over > eps && s.fault != 2.0)
+    s.rec = flag(i == 0.0 || (i == 1.0 && s.ur <= 5.0 + eps && s.over <= 5.0 + eps))
+    if s.fault == 4.0 {
+        s.travel = 0.0
+        s.ready = 0.0
+        s.dir = 0.0
+        s.feed = 0.0
+        s.breath = 0.0
+        return
+    }
+    let supply = (i < 2.0 || i == 3.0) && s.pm > s.tm + eps
+    let vent = i != 0.0 && s.tm > eps
+    let follow = s.n > 0.0 && i == 1.0
+    let closed = if follow { 0.0001 } else { eps }
+    let open = if follow { 0.00045 } else if i == 2.0 || i == 3.0 { 0.0009 } else { 0.006 }
+    let direction = if supply && dp > closed { -1.0 } else if vent && dp < -closed { 1.0 } else { 0.0 }
+    if s.travel != direction { s.travel = direction
+        s.ready = 0.0 }
+    if direction == 0.0 { s.ready = 0.0 }
+    else if direction == s.dir { s.ready = 1.0 }
+    else if abs(dp) > open { s.ready = lo(1.0, s.ready + dt / 0.16) }
+    else { s.ready = 0.0 }
+    s.dir = if s.ready >= 1.0 { direction } else { 0.0 }
+    s.feed = flag(s.dir == -1.0)
+    s.breath = flag(s.dir == 1.0)
+}
+
+fn equalize(mut s: State, dt: f64) -> f64 {
+    let d = s.over - s.ur
+    if d == 0.0 || s.fault == 1.0 { return 0.0 }
+    let x = abs(d)
+    let v = 0.06
+    let q = sign(d) * lo(min3(0.21, 0.16 * std.f64.sqrt(x), 1.33 * x) * dt, x * v / (1.0 + v))
+    s.ur += q
+    s.over -= q / v
+    if abs(s.over - s.ur) < 0.000001 {
+        s.ur = (s.ur + s.over * v) / (1.0 + v)
+        s.over = s.ur
+    }
+    q
+}
+
+fn demand(mut s: State, j: u32, p: f64, dt: f64) -> f64 {
+    if s.local_brake[j] > 0.0 {
+        s.local_min[j] = lo(p, s.local_min[j])
+        if p - s.local_min[j] > 0.10 || p >= s.reference[j] - 0.008 {
+            s.local_brake[j] = 0.0
+            s.reference[j] = p
+            s.local_min[j] = p
+        }
+    } else {
+        let charging = (s.pos == 0.0 || (s.pos == 1.0 && s.charge_return > 0.0 && s.leak == 0.0)) && s.line == 0.0
+        s.reference[j] = if charging { p } else { hi(p, s.reference[j] - 0.012 * dt) }
+        s.local_min[j] = p
+        if s.reference[j] - p > 0.065 { s.local_brake[j] = 1.0 }
+    }
+    if s.local_brake[j] > 0.0 { 2.5 * hi(0.0, s.reference[j] - s.local_min[j]) } else { 0.0 }
+}
+
+fn burst_vent(p: f64, initial: f64, age: f64, quick: bool, dt: f64) -> f64 {
+    if initial <= 0.0 || age < 0.0 || age > (if quick { 4.5 } else { 1.38 }) { return p }
+    let floor = if quick { 0.0 } else { hi(0.0, initial - 0.38) }
+    if p > floor { p - lo(p - floor, dt * (if quick { 1.18 } else { 0.28 })) } else { p }
+}
+
+fn pipe_step(mut s: State, inlet: f64, dt: f64, n: u32) -> f64 {
+    let t = inlet
+    let edge = std.f64.to_u32(s.edge)
+    let cut = if s.split > 0.0 { edge } else { n }
+    let burst = s.burst > 0.0 && s.elapsed - s.since <= s.n * s.hop + 4.5
+    let vol = s.vol
+    s.until_hop -= dt
+    if s.until_hop <= 0.0 {
+        s.until_hop += s.hop
+        for k in 1..n {
+            let r = n - k
+            s.wave[r] = s.wave[r - 1]
+            s.emergency[r] = s.emergency[r - 1]
+        }
+        s.wave[0] = if s.braking > 0.0 && s.pipe_direction < 0.0 { t } else { -1.0 }
+        s.emergency[0] = flag(s.pos == 5.0)
+        if cut < n {
+            s.wave[cut] = -1.0
+            s.emergency[cut] = 0.0
+        }
+    }
+    if s.line > 0.0 {
+        if edge == 0 {
+            t *= hi(0.0, 1.0 - s.left_out * dt / 60.0)
+        } else {
+            s.pipe[edge - 1] *= hi(0.0, 1.0 - s.left_out * dt / vol)
+        }
+        s.pipe[edge] *= hi(0.0, 1.0 - s.right_out * dt / vol)
+        if burst && edge > 0 {
+            t = burst_vent(t, s.head, s.elapsed - s.since - s.edge * s.hop, false, dt)
+        }
+    }
+    // Compute every junction first. No in-place pressure updates in this pass.
+    let left = t
+    for j in 0..n {
+        let right = s.pipe[j]
+        let d = left - right
+        let q = s.slope * (0.56 + 0.048 * (left + right)) * std.f64.sqrt(abs(d))
+        let limit = if j == 0 { s.first_limit } else { s.limit }
+        s.flow[j] = if j == cut { 0.0 } else { sign(d) * lo(q, limit * abs(d)) * dt }
+        left = right
+    }
+    t -= s.flow[0] / 60.0
+    for j in 0..n {
+        let away = if j + 1 < n { s.flow[j + 1] } else { 0.0 }
+        let p = s.pipe[j] + (s.flow[j] - away) / vol
+        if burst {
+            let dist = if j < edge { edge - 1 - j } else { j - edge }
+            let age = s.elapsed - s.since - std.u32.to_f64(dist) * s.hop
+            p = burst_vent(p, s.initial[j], age, s.mode == 2.0, dt)
+        }
+        let front = s.wave[j]
+        if front >= 0.0 && p > front {
+            let quick = s.mode == 2.0 && s.emergency[j] > 0.0
+            let floor = if quick { 0.0 } else { hi(0.0, s.base[j] - 0.38) }
+            if p > floor {
+                p -= min3(p - floor, (p - front) * lo(1.0, dt * 2.4), dt * (if quick { 1.18 } else { 0.28 }))
+            }
+        }
+        let linked = s.linked > 0.0
+        let requested = if linked { lo(3.8, demand(mut s, j, p, dt)) } else { lo(3.8, 2.5 * hi(0.0, s.reference[j] - p)) }
+        let release = if linked { s.local_brake[j] == 0.0 } else { s.pos < 2.0 }
+        let tc = s.cylinder[j]
+        let zr = s.spare[j]
+        if release {
+            s.cylinder[j] = hi(0.0, tc - 0.32 * dt)
+            let dp = p - zr
+            if dp > 0.0 {
+                let gain = lo(dp / (1.0 + s.ratio), s.rate * dt * std.f64.sqrt((p + 1.033) * dp))
+                p -= s.ratio * gain
+                s.spare[j] += gain
+                if gain > dt * 0.00005 { s.charging = 1.0 }
+            }
+        } else if linked || s.braking > 0.0 {
+            let rate = if s.mode == 1.0 { 0.20 } else { 0.55 }
+            let gain = hi(0.0, min3(requested - tc, (zr - tc) / 1.30, dt * rate))
+            s.spare[j] -= 0.30 * gain
+            s.cylinder[j] += gain
+        }
+        if linked && j + 1 == n {
+            s.last_zr_in = flag(s.spare[j] > zr + dt * 0.0004)
+            s.last_tc_in = flag(s.cylinder[j] > tc + dt * 0.0004)
+            s.last_tc_out = flag(s.cylinder[j] < tc - dt * 0.0004)
+        }
+        s.pipe[j] = p
+    }
+    t
+}
+
+fn train(mut s: State, inlet: f64, dt: f64) -> f64 {
+    let n = std.f64.to_u32(s.n)
+    if n == 0 { return inlet }
+    if s.phase != s.pos {
+        s.phase = s.pos
+        if s.pos < 2.0 { s.braking = 0.0 }
+        if s.pos >= 4.0 && s.braking == 0.0 {
+            for j in 0..n {
+                s.base[j] = s.pipe[j]
+                if s.linked == 0.0 { s.reference[j] = s.pipe[j] }
+            }
+            s.braking = 1.0
+        }
+    }
+    s.charging = 0.0
+    let steps = hi(1.0, std.f64.ceil(dt / s.max_step - 0.000000001))
+    let count = std.f64.to_u32(steps)
+    let t = inlet
+    for k in 0..count {
+        t = pipe_step(mut s, t, dt / steps, n)
+    }
+    t
+}
+
+// KM. Pressures are gauge values. Keep the two feed paths and shared
+// restriction G separate. Determine flow before exchanging with the train.
+fn km(mut s: State, dt: f64) {
+    s.elapsed += dt
+    let i = s.pos
+    let v = 0.06
+    let cars = s.n > 0.0
+    valve(mut s, 0.0)
+    let p = s.pm
+    let before = s.over
+    if s.fault == 3.0 { s.ur = hi(0.0, s.ur - 0.036 * dt * lo(1.0, s.ur)) }
+    if cars && i == 0.0 && s.over > p { s.over = p }
+    let t = hi(0.0, s.tm - (if s.leak > 0.0 { 0.063 * dt } else { 0.0 }))
+    let at_inlet = t
+    let direct = 0.0
+    let admission = 0.0
+    let replacement = 0.0
+    if i == 1.0 { s.signal += (s.ur - s.signal) * lo(1.0, dt * 8.0) }
+    let target = if s.stab > 0.0 { lo(0.15, s.over) } else { 0.0 }
+    s.stab_space += (target - s.stab_space) * lo(1.0, dt * 11.0)
+    if s.stab_space < 0.000001 { s.stab_space = 0.0 }
+    s.stab_lift = if s.stab > 0.0 { bound(0.34 + (target - s.stab_space) * 5.0, 0.0, 1.0) } else { 0.0 }
+    let loss = if s.stab > 0.0 { 0.002 * (1.0 + v) * s.stab_space / 0.15 } else { 0.0 }
+    if i == 4.0 {
+        s.ur = hi(0.0, s.ur - 0.222 * (1.0 + v) * dt)
+    } else if i == 5.0 {
+        s.ur = hi(0.0, s.ur - 2.04 * dt)
+        s.over = hi(0.0, s.over - 5.6 * dt)
+        t = hi(0.0, t - 1.14 * dt)
+    } else if i == 1.0 && s.rec == 0.0 {
+        s.over = hi(0.0, s.over - loss * dt / v)
+        if s.ur >= 5.0 && s.over < 5.0 && before >= 5.0 { s.over = 5.0 }
+    }
+    let regulator = i == 0.0 || (i == 1.0 && s.rec > 0.0)
+    let ceiling = if i == 0.0 { p } else { lo(p, 5.0) }
+    if regulator {
+        let input = hi(0.0, ceiling - s.over) * lo(1.0, dt * (if i == 0.0 { 2.05 } else { 3.2 }))
+        s.over += input
+        replacement += v * input + loss * dt
+    }
+    let exchange = equalize(mut s, dt)
+    if regulator {
+        let add = lo(hi(0.0, ceiling - s.over) * v, hi(0.0, exchange))
+        s.over += add / v
+        replacement += add
+        if abs(s.over - ceiling) < 0.00005 { s.over = ceiling }
+        if abs(s.ur - ceiling) < 0.00005 && s.over == ceiling { s.ur = ceiling }
+    }
+    if i == 1.0 && hi(abs(s.ur - 5.0), abs(s.over - 5.0)) < 0.0002 {
+        s.ur = 5.0
+        s.over = 5.0
+    }
+    if i == 2.0 && s.over > t && s.fault != 5.0 {
+        let m = min3((s.over - t) / (1.0 + 0.3 * v), dt * 45.0 * (s.over - t), dt * 3.2)
+        s.over -= m
+        t += m * 0.3 * v
+    }
+    if i == 0.0 {
+        direct = lo(1.08, hi(0.0, p - t) * 0.95) * dt
+        t += direct
+    }
+    if s.feed > 0.0 {
+        let gap = hi(0.0, lo(p, s.over) - t)
+        let rate = if i == 0.0 { 1.16 } else if i == 1.0 { 1.68 } else { 1.05 }
+        let k = if i == 3.0 { 3.4 } else if i == 1.0 { 6.0 } else { 5.0 }
+        admission = min3(gap, dt * rate, dt * k * gap)
+        t += admission
+    } else if s.breath > 0.0 {
+        let gap = hi(0.0, t - s.over)
+        let rate = if cars {
+            if i == 5.0 { 1.06 } else { 1.53 }
+        } else if i == 5.0 { 0.56 } else { 0.61 }
+        t -= min3(gap, dt * rate, dt * (if cars { 6.8 } else { 3.55 }) * gap)
+    }
+    s.pipe_direction = if abs(t - at_inlet) > dt * 0.0004 { sign(t - at_inlet) } else { 0.0 }
+    t = train(mut s, t, dt)
+    let intact = s.leak == 0.0 && s.fault == 0.0
+    if intact && !(cars && i == 1.0) && (s.feed > 0.0 || s.breath > 0.0) && abs(t - s.over) < 0.0015 { t = s.over }
+    if (i == 5.0 && s.ur < 0.00015 && s.over < 0.00015) || (i >= 4.0 && s.ur < 0.000001 && s.over < 0.0001) {
+        s.over = 0.0
+        s.ur = 0.0
+    }
+    if i == 0.0 && p - t < 0.0002 && intact { t = p }
+    if (i == 2.0 || i == 3.0) && intact && hi(abs(t - s.over), abs(s.over - s.ur)) < 0.0009 {
+        if i == 2.0 && s.over >= t {
+            s.ur += ((s.over - s.ur) * v + (t - s.ur) / 0.3) / (1.0 + v + 1.0 / 0.3)
+        }
+        s.over = s.ur
+        t = s.ur
+    }
+    if i == 1.0 && !cars && intact && s.over == 5.0 && abs(t - 5.0) < 0.0061 { t = 5.0 }
+    s.ur = bound(s.ur, 0.0, 8.0)
+    s.over = bound(s.over, 0.0, 8.0)
+    s.tm = bound(t, 0.0, 8.0)
+    if cars {
+        let take = (60.0 * (direct + admission) + 20.0 * replacement) / 1250.0
+        s.pm = bound(p + 0.048 * (8.0 - p) * dt - take, 0.0, 8.0)
+    } else {
+        s.pm = bound(p + 0.28 * (8.0 - p) * dt - 0.018 * (direct + admission + 0.3 * replacement), hi(s.over, s.tm), 8.0)
+    }
+    if 8.0 - s.pm < 0.00005 { s.pm = 8.0 }
+    if cars && i == 0.0 { s.over = lo(s.over, s.pm) }
+    valve(mut s, dt)
+}
+
+fn setting(h: f64) -> f64 {
+    if h < 2.0 { 0.0 } else if h == 2.0 { 1.15 } else if h == 3.0 { 1.85 }
+    else if h == 4.0 { 2.85 } else { 3.90 }
+}
+
+fn handle(mut s: State, h: f64) {
+    let old = s.h
+    s.h = h
+    s.auto_i = 0.0
+    s.hold = 0.0
+    if h != old {
+        s.command = hi(setting(h), s.kdo)
+        s.step = sign(s.command - s.tc)
+        s.relay = 0.0
+        s.ex = 0.0
+        if old == 0.0 || h == 0.0 {
+            s.source = 0.0
+            s.rising = 0.0
+        }
+        if old == 0.0 && s.isolated > 0.0 { s.pilot = s.kdo }
+    }
+}
+
+fn combined(mut s: State, i: f64) {
+    let old = s.pos
+    s.scheduled = 0.0
+    if old == i { return }
+    s.charge_return = flag(i == 1.0 && old == 0.0)
+    s.pos = i
+    valve(mut s, 0.0)
+    let intake = (i == 0.0 && s.pm > s.tm + 0.000001) || s.feed > 0.0 || s.reverse > 0.0
+    let vent = (i == 5.0 && s.tm > 0.000001) || s.breath > 0.0
+    s.pipe_direction = if vent { -1.0 } else { flag(intake) }
+    s.ur_direction = if i >= 4.0 { -flag(s.ur > 0.000001) } else if i == 2.0 && s.reverse > 0.0 { -1.0 }
+    else if i == 0.0 && s.pm > s.ur + 0.000001 { 1.0 } else { sign(s.over - s.ur) }
+}
+
+fn loco(mut s: State, dt: f64) {
+    let p = s.tm
+    let limit = lo(3.9, demand(mut s, 120, p, dt))
+    s.applied = s.local_brake[120]
+    if s.charge_return > 0.0 {
+        let n = std.f64.to_u32(s.n)
+        let tail = n == 0 || (abs(s.pipe[n - 1] - p) < 0.025 && s.charging == 0.0)
+        if s.leak > 0.0 || s.pos != 1.0 || (abs(s.ur - s.over) < 0.006 && abs(p - s.over) < 0.012 && tail) {
+            s.charge_return = 0.0
+        }
+    }
+    if limit > s.vr {
+        let q = hi(0.0, min3(limit - s.vr, (s.zr - s.vr) / 1.16, 0.83 * dt))
+        s.vr += q
+        s.zr -= 0.16 * q
+    } else {
+        s.vr = approach(s.vr, limit, 1.12 * dt)
+        if s.applied == 0.0 { s.zr += lo(0.075 * dt, hi(0.0, p - s.zr)) }
+    }
+}
+
+// KVT independent and repeater paths. Pilot isolation persists until
+// the distributor pressure drops. The brake pipe and the pilot are distinct.
+fn kv(mut s: State, dt: f64) {
+    s.lab_time += dt
+    if s.h == 0.0 && s.auto_i > 0.0 {
+        s.hold -= dt
+        if s.hold <= 0.0 { handle(mut s, 1.0) }
+    }
+    if s.pair > 0.0 {
+        let ur = s.ur
+        let vr = s.vr
+        km(mut s, dt)
+        s.ur_direction = if abs(s.ur - ur) > dt * 0.0004 { sign(s.ur - ur) } else { 0.0 }
+        if s.scheduled > 0.0 && s.ur <= s.scheduled { combined(mut s, 3.0) }
+        loco(mut s, dt)
+        s.vr_dir = if abs(s.vr - vr) > dt * 0.0004 { sign(s.vr - vr) } else { 0.0 }
+    } else {
+        s.vr = approach(s.vr, s.request, 1.2 * dt)
+    }
+    let local = s.h == 0.0
+    let prev = s.pilot
+    if s.fault == 7.0 {
+        s.isolated = 1.0
+        if local { s.pilot = approach(s.pilot, 0.0, 45.0 * dt) }
+    } else if local {
+        s.pilot = approach(s.pilot, 0.0, 45.0 * dt)
+        if s.vr < 0.008 { s.isolated = 0.0 }
+        else if s.vr > s.pilot + 0.01 { s.isolated = 1.0 }
+    } else {
+        if s.vr < 0.008 || (s.isolated > 0.0 && s.vr <= s.kdo + 0.002 && s.vr < s.last_v_r) { s.isolated = 0.0 }
+        s.pilot = if s.isolated > 0.0 { s.kdo } else { s.vr }
+    }
+    s.rising = flag(s.isolated == 0.0 && !local && s.pilot > prev + 0.000001)
+    if s.isolated > 0.0 { s.show_return = 1.0 }
+    if s.show_return > 0.0 && s.isolated == 0.0 {
+        s.return_hint = 3.5
+        s.show_return = 0.0
+    } else if s.return_hint > 0.0 { s.return_hint = hi(0.0, s.return_hint - dt) }
+    s.switch38 = approach(s.switch38, s.isolated, dt / (if s.isolated > 0.0 { 0.30 } else { 0.58 }))
+    s.last_v_r = s.vr
+    let kc = if local { 0.0 } else if s.isolated > 0.0 || s.switch38 >= 0.42 { s.kdo } else { s.pilot }
+    if s.pilot == 0.0 && s.kdo == 0.0 && !local { s.prime = 0.0 }
+    else { s.prime += dt }
+    let was = s.kdo
+    if s.fault != 6.0 && (s.prime >= 0.06 || local) {
+        let rate = if local { 1.12 } else if kc > s.kdo { 0.68 } else { 0.82 }
+        s.kdo = approach(s.kdo, kc, rate * dt)
+    }
+    s.source = if abs(s.kdo - was) > dt * 0.0004 { sign(s.kdo - was) } else { 0.0 }
+    s.command = hi(s.kdo, setting(s.h))
+    if s.leaking > 0.0 { s.tc = hi(0.0, s.tc - 0.08 * dt) }
+    let d = s.command - s.tc
+    let mode = if d > 0.00001 && s.pm > s.tc + 0.001 { 1.0 } else if d < -0.00001 { -1.0 } else { 0.0 }
+    if s.step != mode {
+        s.step = mode
+        s.ex = 0.0
+    }
+    s.ex += dt
+    s.relay = if s.ex >= 0.13 { mode } else { 0.0 }
+    if s.relay == 1.0 {
+        let change = min3(d, dt * 0.92, hi(0.0, s.pm - s.tc) / 1.04)
+        s.tc += change
+        s.pm -= change * 0.04
+    } else if s.fault == 8.0 {
+        let inlet = hi(0.0, s.pm - s.tc) * 0.024 * dt
+        let out = lo(1.23, hi(0.0, s.tc - s.command) * 2.8) * dt
+        s.tc += inlet - out
+        s.pm = hi(0.0, s.pm - inlet * 0.04)
+    } else if s.relay < 0.0 { s.tc = approach(s.tc, s.command, 1.23 * dt) }
+    if s.pair == 0.0 { s.pm = approach(s.pm, 8.0, dt * 0.075) }
+    if abs(s.tc - s.command) < 0.00001 { s.tc = s.command }
+    s.tc = bound(s.tc, 0.0, 3.9)
+    if abs(s.tc - s.command) < 0.00001 && (s.leaking == 0.0 || s.tc == 0.0) &&
+        (s.source == 0.0 || s.command > s.kdo || s.relay != s.source) {
+        s.relay = 0.0
+        s.step = 0.0
+        s.ex = 0.0
+    }
+}
+
+fn mechanism(mut s: State) {
+    let h = s.h
+    let k = setting(h)
+    let r = s.relay
+    let hand = k > 0.0 && k >= s.kdo - 0.001
+    let idle = k == 0.0 && s.kdo == 0.0 && s.tc == 0.0
+    let touching = s.step > 0.0 && s.ex < 0.055 && s.tc == 0.0
+    let seep = s.fault == 8.0 && r != 1.0 && s.pm > s.tc + 0.001
+    let exhaust = r < 0.0 || idle || touching || (seep && s.tc > s.command)
+    let connected = s.isolated == 0.0 && s.switch38 < 0.42 && h != 0.0
+    let from_vr = connected && (s.source > 0.0 || s.rising > 0.0)
+    let travel = if exhaust { -14.0 } else if r > 0.0 { 14.0 } else { 0.0 }
+    s.m_hand = flag(hand)
+    s.m_move = travel
+    s.m_drop = if hand && !touching { 15.0 + travel } else { 0.0 }
+    s.m_exhaust = flag(exhaust)
+    s.m_seep = flag(seep)
+    s.m_pending = flag(s.pause > 0.0 && s.shot == 0.0 && s.step != 0.0 && r == 0.0 && !seep)
+    s.m_seat = if r > 0.0 { 14.0 } else { 0.0 }
+    s.m_cup = if h == 0.0 { -35.0 } else if h == 1.0 { -32.0 } else { 6.0 * h - 10.0 }
+    s.m_feed = flag(r == 1.0)
+    s.m_vent = flag((r == -1.0 || (seep && exhaust)) && s.tc > 0.0)
+    s.m_from_v_r = flag(from_vr)
+    s.m_bypass = flag(from_vr && s.prime >= 0.03)
+    s.m_port = flag(h == 0.0 && s.pilot > 0.0)
+    s.m_through = flag(from_vr && s.source > 0.0)
+    s.m_draining = flag((h == 0.0 || connected) && s.source < 0.0)
+    s.m_to_v_r = flag(connected && s.source < 0.0)
+    s.m_local = flag(h == 0.0 && (s.source < 0.0 || s.pilot > 0.0))
+}
+
+fn channels(mut s: State) {
+    let i = s.pos
+    let eps = 0.000001
+    let t = s.tm > eps
+    let d = s.ur > eps
+    let direct = i == 0.0 && s.tm < s.pm - 0.0002
+    let reg = i <= 1.0 && s.rec > 0.0
+    let stab = i <= 1.0 && s.stab > 0.0
+    let top = i == 0.0 && (s.over < s.pm - eps || (s.fault != 1.0 && s.over > s.ur + eps) || stab)
+    let feed = s.feed > 0.0 && s.over > s.tm && i < 4.0 && i != 2.0
+    let release = s.breath > 0.0 && t && s.tm > s.over && !feed
+    let reverse = i == 2.0 && s.reverse > 0.0 && !release
+    let hard = i == 5.0 && t
+    let bleed = i > 3.0 && d
+    let branch = direct || reg || top
+    let bridge = if s.fault != 1.0 && abs(s.ur - s.over) > eps { sign(s.ur - s.over) } else { 0.0 }
+    let diff = s.ur - s.signal
+    let sense = if i == 1.0 && abs(diff) > 0.0025 { sign(diff) } else { 0.0 }
+    s.c_intake = flag(branch || feed)
+    s.c_rise = flag(branch)
+    s.c_gr = flag(direct || reg)
+    s.c_a2 = flag(feed)
+    s.c_top = flag(top)
+    s.c_run16 = flag(direct)
+    s.c_direct = flag(direct)
+    s.c_fill = flag(top)
+    s.c_pilot = flag(reg)
+    s.c_red_out = flag(reg)
+    s.c_sense = sense
+    s.c_reservoir = if bleed { 1.0 } else if bridge != 0.0 { bridge } else { sense }
+    s.c_bridge = bridge
+    s.c_stab = flag(stab)
+    s.c_vent = flag(stab)
+    s.c_check = flag(reverse)
+    s.c_main = if hard || release { -1.0 } else { flag(feed || direct || reverse) }
+    s.c_under = if release { -1.0 } else { flag(feed) }
+    s.c_seat = flag(feed)
+    s.c_discharge = flag(release)
+    s.c_tap = flag(bleed)
+    s.c_via8 = flag(i == 4.0 && d)
+    s.c_exit1 = flag(bleed || hard)
+    s.c_exit2 = flag(bleed && i != 5.0)
+    s.c_hard = flag(hard)
+    s.c_up_vent = flag(i == 5.0 && s.over > eps)
+    s.c_extra = flag(i == 5.0 && d)
+    s.c_leak = flag(s.leak > 0.0 && t)
+}
+
+fn joint(mut s: State) {
+    mechanism(mut s)
+    let reverse = s.pos == 2.0 && s.pipe_direction > 0.0
+    let fill = s.ur_direction > 0.0 && s.pos < 2.0 && s.rec > 0.0
+    let out = reverse || (s.ur_direction < 0.0 && (s.pos >= 4.0 || (s.pos == 1.0 && s.stab > 0.0 && s.rec == 0.0)))
+    let recharge = s.pipe_direction > 0.0
+    let apply = s.pipe_direction < 0.0
+    s.j_supply = flag((recharge && !reverse) || fill)
+    s.j_ur_in = flag(fill)
+    s.j_ur_out = flag(out)
+    s.j_recharge = flag(recharge)
+    s.j_reverse = flag(reverse)
+    s.j_apply = flag(apply)
+    s.j_km_vent = flag(apply || (out && !reverse))
+    s.j_fill = s.m_feed
+    s.j_to_t_c = s.m_feed
+    s.j_back_loco = s.m_vent
+    s.j_to_at = s.m_vent
+    s.j_loc_air = flag(s.applied == 0.0 && s.tm > s.zr + 0.002)
+    s.j_store = s.j_loc_air
+    s.j_zr_control = flag(s.vr_dir > 0.0)
+    s.j_couple = s.m_from_v_r
+    s.j_un_couple = s.m_to_v_r
+    s.j_vr_exhaust = flag(s.m_to_v_r > 0.0 || s.vr_dir < 0.0)
+    s.j_local_air = s.m_local
+    s.j_to_kdo = s.m_through
+    s.j_from_kdo = s.m_draining
+    if s.n > 0.0 {
+        let n = std.f64.to_u32(s.n) - 1
+        let mid = s.pipe[n / 2]
+        let end = s.pipe[n]
+        let first = s.split == 0.0 || s.edge > std.u32.to_f64(n / 2)
+        let rear = s.split == 0.0 || s.edge <= std.u32.to_f64(n / 2)
+        s.j_to_wagon = s.last_zr_in
+        s.j_wagonfill = s.last_zr_in
+        s.j_wagon = s.last_tc_in
+        s.j_wagon_t_c = s.last_tc_in
+        s.j_wagon_release = s.last_tc_out
+        s.j_car_at = s.last_tc_out
+        s.j_head_forward = flag(first && s.tm > mid + 0.002)
+        s.j_head_back = flag(first && s.tm < mid - 0.002)
+        s.j_rear_forward = flag(rear && mid > end + 0.002)
+        s.j_rear_back = flag(rear && mid < end - 0.002)
+    }
+}
+
+@export("brake_run")
+pub fn run(mut s: State, op: u32, arg: f64) -> u32 {
+    if s.n < 0.0 || s.n > 120.0 || (s.line > 0.0 && (s.edge < 0.0 || s.edge >= s.n)) { return 1 }
+    if op == 0 || op == 1 {
+        if s.n > 0.0 && s.max_step <= 0.0 { return 2 }
+        if op == 0 && arg <= 0.0 { valve(mut s, 0.0) }
+        let tolerance = if op == 0 { 0.0000000001 } else { 0.00000001 }
+        loop (remaining: f64 = arg) {
+            if remaining <= tolerance { break }
+            let dt = lo(remaining, 0.01)
+            if op == 0 { km(mut s, dt) } else { kv(mut s, dt) }
+            continue(remaining - 0.01)
+        }
+    } else if op == 2 { valve(mut s, arg) }
+    else if op == 3 { handle(mut s, arg) }
+    else if op == 4 { combined(mut s, arg) }
+    else if op == 5 { channels(mut s) }
+    else if op == 6 { mechanism(mut s) }
+    else if op == 7 { joint(mut s) }
+    else { return 3 }
+    0
+}
+
+test "release and equalizing orifice" {
+    assert setting(3.0) == 1.85
+    assert burst_vent(5.0, 5.0, 0.0, false, 0.01) == 5.0 - 0.0028
+    assert burst_vent(5.0, 5.0, -0.01, true, 0.01) == 5.0
+}
+
+// Sutherland–Hodgman in the contact plane. Reuse two 16-double buffers.
+// Up to six vertices per non-degenerate result. No allocation per triangle.
+fn cut(mut d: [f64], a: u32, b: u32) -> u32 {
+    let six: u32 = 6
+    for k in 0..six { d[k] = d[a+k] }
+    let count: u32 = 3
+    let sides: u32 = 3
+    for side in 0..sides {
+        let start = (side % 2)*16
+        let dest = 16-start
+        let c = b+side*2
+        let e = b+((side+1)%3)*2
+        let x = d[c]
+        let y = d[c+1]
+        let dx = d[e]-x
+        let dy = d[e+1]-y
+        let last = start+2*(count-1)
+        let px = d[last]
+        let py = d[last+1]
+        let prev = dx*(py-y)-dy*(px-x)
+        let w = dest
+        for j in 0..count {
+            let qx = d[start+j*2]
+            let qy = d[start+j*2+1]
+            let dist = dx*(qy-y)-dy*(qx-x)
+            if (dist >= 0.0) != (prev >= 0.0) {
+                let t = prev/(prev-dist)
+                d[w] = px+(qx-px)*t
+                d[w+1] = py+(qy-py)*t
+                w += 2
+            }
+            if dist >= 0.0 {
+                d[w] = qx
+                d[w+1] = qy
+                w += 2
+            }
+            px = qx
+            py = qy
+            prev = dist
+        }
+        count = (w-dest)/2
+        if count < 3 { return 0 }
+    }
+    count
+}
+
+// d[32..] contains two contiguous face meshes. Write surviving polygons
+// after the inputs. Return zero on insufficient capacity, retry with more.
+@export("brake_clip")
+pub fn clip(mut d: [f64], na: u32, nb: u32) -> u32 {
+    if na > 65536 || nb > 65536 { return 0 }
+    let at = 32+6*(na+nb)
+    if std.u32.to_u64(at) > d.len() { return 0 }
+    let area = 0.0
+    for i in 0..na {
+        for j in 0..nb {
+            let n = cut(mut d, 32+i*6, 32+(na+j)*6)
+            let sum = 0.0
+            for k in 0..n {
+                let p = 16+k*2
+                let q = 16+((k+1)%n)*2
+                sum = sum+d[p]*d[q+1]-d[p+1]*d[q]
+            }
+            let v = abs(sum)/2.0
+            if v > 0.0000001 {
+                if std.u32.to_u64(at+1+n*2) > d.len() { return 0 }
+                area += v
+                d[at] = std.u32.to_f64(n)
+                at += 1
+                for k in 0..(2*n) { d[at+k] = d[16+k] }
+                at += 2*n
+            }
+        }
+    }
+    d[0] = area
+    at
+}

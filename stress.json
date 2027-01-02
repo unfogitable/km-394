@@ -1,0 +1,13 @@
+{
+  "lengths": 151,
+  "states": 5612,
+  "readings": 837976,
+  "maxError": 0,
+  "overcharge": {
+    "seconds": 780,
+    "ur": 5,
+    "tm": 5.000192714337053,
+    "tail": 5.00019271433734,
+    "peakTC": 0
+  }
+}

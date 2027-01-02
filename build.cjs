@@ -1,0 +1,33 @@
+'use strict';
+const fs=require('node:fs'), crypto=require('node:crypto'), assert=require('node:assert/strict');
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const read=f=>fs.readFileSync(f,'utf8');
+let html=read('index.html');
+assert.equal(sha(html),'34021f8bf919bddff9053404b5fb6cacf660819985e199d2d3e4bc950478775e');
+const wasm=fs.readFileSync('engine.wasm'), mod=new WebAssembly.Module(wasm);
+assert.deepEqual(WebAssembly.Module.imports(mod),[]);
+for(const key of ['brake_run','brake_clip'])assert(WebAssembly.Module.exports(mod).some(x=>x.name===key));
+const bridge=read('bridge.js').replace('@@WASM@@',wasm.toString('base64')).replace('@@HASH@@',sha(wasm));
+function index(tag){const p=html.indexOf(tag);assert(p>=0&&p===html.lastIndexOf(tag),tag);return p}
+function replace(start,end,value=''){const i=index(start),j=index(end);assert(j>=i,start);html=html.slice(0,i)+value+'\n'+html.slice(j)}
+replace('function intersectTriangle(subject,clip){','function overlapAt(degrees){');
+replace('let area=0,pieces=[];','if(area>1e-5)overlaps.push','const {area,pieces}=blood.clip(a.tri,b.tri);');
+replace('function flowState(s){','// Pressure held up','function flowState(s){return blood.run(s,null,5)}');
+replace('function distributorDemand(','function connectFault(');
+replace('function burstVent(','function linePressures(');
+replace('function supplyPressure(','function carsLabel(');
+replace('function throughG(','let chartZoom=false;','\nfunction valveState(s,dt){blood.run(s,null,2,dt)}\nfunction evolve(dt){blood.run(sim,null,0,dt)}');
+replace('const kvApproach=','function freshLab(');
+replace('function setKvt(','function runPreset(','\nfunction setKvt(l,h){blood.run(l.s,l,3,h)}\nfunction setCombined(l,i){blood.run(l.s,l,4,i)}\nfunction kMechanism(l){return blood.run(l.s,l,6)}\nfunction labAdvance(l,t){blood.run(l.s,l,1,t)}');
+replace('function kJointState(l){',' const power=m.feed?','function kJointState(l){\n const b=l.s.train,{m,flow}=blood.run(l.s,l,7);\n const {apply,reverse,recharge,urIn,urOut,locAir:localCharge}=flow;');
+replace('function facePath(id,shape){','function facePath(id,shape){',bridge);
+html=html.replace(/km394\.(train|guide|visit|step)\./g,'km394.blood.$1.').replaceAll("kvt254.lesson.","kvt254.blood.lesson.");
+const marker='<div class="dsHero">';
+replace(marker,marker,read('banner.txt').trim());
+html=html.replace("script-src 'unsafe-inline'","script-src 'unsafe-inline' 'wasm-unsafe-eval'");
+html=html.replace('<title>','<title>Blood · ');
+html=html.replace('</body>',()=>'<!-- Blood runtime\n'+read('BLOOD-LICENSE.txt')+'-->\n</body>');
+assert(!/function (advanceAir|distributorDemand|intersectTriangle\(subject|kvStep|pipeStep|burstVent|equalizeG)/.test(html));
+for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(js);
+fs.writeFileSync('blood.html',html);
+console.log('Wasm',wasm.length,sha(wasm),'HTML',Buffer.byteLength(html),sha(html));

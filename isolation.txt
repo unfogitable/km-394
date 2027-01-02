@@ -1,0 +1,1 @@
+OK: isolated storage, embedded digest, switch Original/Blood/Original, no JS fallback

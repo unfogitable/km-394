@@ -1,0 +1,14 @@
+blood.tar.gz: OK
+clang-19.deb: OK
+libclang-common-19-dev.deb: OK
+libclang-cpp19.deb: OK
+lld-19.deb: OK
+blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)
+ok: check
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+ok: built brake -> ../engine.wasm
+Wasm 24116 3c14c4e1355bce9ff966742d6229c0c8b00db0c20fc0f1d4c725e5243e552546 HTML 6683775 72b2e5417fef0f6249627e5ebd42c175870cf872bd38854b3b52e02c9e36f713
+34021f8bf919bddff9053404b5fb6cacf660819985e199d2d3e4bc950478775e  index.html
+3c14c4e1355bce9ff966742d6229c0c8b00db0c20fc0f1d4c725e5243e552546  engine.wasm
+72b2e5417fef0f6249627e5ebd42c175870cf872bd38854b3b52e02c9e36f713  blood.html
+47ec27b179538f17834a293d107ffdc6a63f4fa6295c54004a922194180ee976  versions.html

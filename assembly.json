@@ -1,0 +1,203 @@
+{
+  "original": [
+    {
+      "kvt": true,
+      "unit": 0,
+      "direction": "out",
+      "n": 32,
+      "title": "Кран разобран"
+    },
+    {
+      "kvt": true,
+      "unit": 0,
+      "direction": "in",
+      "n": 32,
+      "title": "Кран собран"
+    },
+    {
+      "kvt": false,
+      "unit": 0,
+      "direction": "out",
+      "n": 50,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 0,
+      "direction": "in",
+      "n": 50,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 1,
+      "direction": "out",
+      "n": 10,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 1,
+      "direction": "in",
+      "n": 10,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 2,
+      "direction": "out",
+      "n": 9,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 2,
+      "direction": "in",
+      "n": 9,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 3,
+      "direction": "out",
+      "n": 3,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 3,
+      "direction": "in",
+      "n": 3,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 4,
+      "direction": "out",
+      "n": 2,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 4,
+      "direction": "in",
+      "n": 2,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 5,
+      "direction": "out",
+      "n": 2,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 5,
+      "direction": "in",
+      "n": 2,
+      "title": "Сборка завершена"
+    }
+  ],
+  "blood": [
+    {
+      "kvt": true,
+      "unit": 0,
+      "direction": "out",
+      "n": 32,
+      "title": "Кран разобран"
+    },
+    {
+      "kvt": true,
+      "unit": 0,
+      "direction": "in",
+      "n": 32,
+      "title": "Кран собран"
+    },
+    {
+      "kvt": false,
+      "unit": 0,
+      "direction": "out",
+      "n": 50,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 0,
+      "direction": "in",
+      "n": 50,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 1,
+      "direction": "out",
+      "n": 10,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 1,
+      "direction": "in",
+      "n": 10,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 2,
+      "direction": "out",
+      "n": 9,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 2,
+      "direction": "in",
+      "n": 9,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 3,
+      "direction": "out",
+      "n": 3,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 3,
+      "direction": "in",
+      "n": 3,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 4,
+      "direction": "out",
+      "n": 2,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 4,
+      "direction": "in",
+      "n": 2,
+      "title": "Сборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 5,
+      "direction": "out",
+      "n": 2,
+      "title": "Разборка завершена"
+    },
+    {
+      "kvt": false,
+      "unit": 5,
+      "direction": "in",
+      "n": 2,
+      "title": "Сборка завершена"
+    }
+  ],
+  "totalPerVersion": 216
+}
